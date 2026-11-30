@@ -1,0 +1,190 @@
+/*
+ * Design tokens.
+ *
+ * The wall is the surface: widgets sit directly on it with no cards, borders or
+ * shadows. The only filled blocks of color are states (a value past its
+ * threshold, a monitor in alert), so color seen from across the room means
+ * something.
+ *
+ * Data colors (series, ramps, status) are also needed by canvas and SVG code,
+ * so their source of truth is src/web/theme/colors.ts. The copies here are for
+ * plain CSS and must match that file.
+ */
+
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root {
+  /* One rem is 16px on a 1080p screen and grows with the screen's height, so
+     the wall reads the same on a 4K panel as on a laptop. */
+  --density: 1;
+  font-size: clamp(12px, calc(100vh / 67.5 * var(--density)), 48px);
+
+  --font: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Type scale. Sizes are for reading from a few meters away. */
+  --fs-micro: 0.75rem; /* axis ticks, timestamps */
+  --fs-label: 0.875rem; /* legends, table cells, list rows */
+  --fs-title: 1rem; /* widget titles */
+  --fs-body: 1.125rem; /* notes */
+  --fs-section: 1.5rem; /* group headings */
+  --fs-board: 1.75rem; /* the board title */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-strong: 600;
+  /* Figures: the big numbers of value tiles. */
+  --fw-figure: 600;
+
+  /* Spacing, in steps of a quarter rem. */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --s-12: 3rem;
+
+  /* The gap between neighboring widgets, and the margin around the wall. */
+  --gap: 1.75rem;
+  --wall-margin: 2.25rem;
+
+  /* Radii. State tiles and bars are the only rounded marks. */
+  --r-mark: 0.25rem;
+  --r-tile: 0.625rem;
+  --r-control: 0.75rem;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 160ms;
+  --t-data: 450ms; /* a value or a line settling to new data */
+  --t-page: 700ms; /* one page of the wall giving way to the next */
+}
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --wall: #0f1724;
+  --wall-raised: #1a2538; /* the control bar, menus, the setup form */
+  --wall-sunken: #0b111b; /* input wells */
+
+  --ink: #eef2f7;
+  --ink-2: #a3afbf; /* titles, legends, secondary figures */
+  --ink-3: #6b788c; /* axis ticks, timestamps, units */
+
+  --rule: rgba(238, 242, 247, 0.1); /* section rules, table row rules */
+  --rule-strong: rgba(238, 242, 247, 0.22); /* chart baselines */
+  --grid: rgba(238, 242, 247, 0.07); /* chart gridlines */
+  --track: rgba(238, 242, 247, 0.07); /* the unfilled part of a bar or meter */
+  --hover: rgba(238, 242, 247, 0.06);
+
+  --focus: #6aabf1;
+
+  /* Chrome that floats over the wall: the control bar and its menus. */
+  --control-selected: #2a364a; /* the chosen segment of a segmented control */
+  --shadow-float: 0 0.75rem 2.5rem rgba(3, 7, 14, 0.55), 0 0 0 1px rgba(238, 242, 247, 0.08);
+
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+
+  /* Status. `-fill` is a tile background, `-on` the ink on that fill, and
+     `-text` the color of a figure that carries state without a fill. */
+  --good-fill: #0d9a2a;
+  --good-on: #ffffff;
+  --good-text: #53c556;
+  --warning-fill: #f2a90f;
+  --warning-on: #1c1400;
+  --warning-text: #fbb315;
+  --critical-fill: #d93a3b;
+  --critical-on: #ffffff;
+  --critical-text: #f47a7b;
+  --info-fill: #2a7fe0;
+  --info-on: #ffffff;
+  --info-text: #6aabf1;
+  --neutral-fill: #2a364a;
+  --neutral-on: #eef2f7;
+  --neutral-text: #a3afbf;
+
+  /* Group and note swatches. `-tint` backs a note; the plain value is the
+     marker beside a group heading and the fill of a vivid note. */
+  --hue-blue: #338ced;
+  --hue-purple: #9887ef;
+  --hue-pink: #e24d8b;
+  --hue-orange: #e76624;
+  --hue-yellow: #d9a514;
+  --hue-green: #0aac23;
+  --hue-red: #eb6263;
+  --hue-gray: #6b788c;
+  --tint-alpha: 0.14;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --wall: #f5f7fa;
+  --wall-raised: #ffffff;
+  --wall-sunken: #e9edf2;
+
+  --ink: #131b28;
+  --ink-2: #4d596b;
+  --ink-3: #7e899b;
+
+  --rule: rgba(19, 27, 40, 0.1);
+  --rule-strong: rgba(19, 27, 40, 0.26);
+  --grid: rgba(19, 27, 40, 0.07);
+  --track: rgba(19, 27, 40, 0.07);
+  --hover: rgba(19, 27, 40, 0.05);
+
+  --focus: #257de0;
+
+  --control-selected: #ffffff;
+  --shadow-float: 0 0.75rem 2.5rem rgba(19, 27, 40, 0.16), 0 0 0 1px rgba(19, 27, 40, 0.08);
+
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+
+  --good-fill: #0a9a22;
+  --good-on: #ffffff;
+  --good-text: #006c10;
+  --warning-fill: #fbb315;
+  --warning-on: #1c1400;
+  --warning-text: #8a5a00;
+  --critical-fill: #dc3c3d;
+  --critical-on: #ffffff;
+  --critical-text: #c22d2e;
+  --info-fill: #257de0;
+  --info-on: #ffffff;
+  --info-text: #1757ac;
+  --neutral-fill: #dfe4eb;
+  --neutral-on: #131b28;
+  --neutral-text: #4d596b;
+
+  --hue-blue: #257de0;
+  --hue-purple: #6a4ce2;
+  --hue-pink: #e0558f;
+  --hue-orange: #f47230;
+  --hue-yellow: #e09a00;
+  --hue-green: #008a17;
+  --hue-red: #ec4647;
+  --hue-gray: #7e899b;
+  --tint-alpha: 0.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-data: 0ms;
+    --t-page: 0ms;
+  }
+}

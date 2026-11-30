@@ -1,0 +1,870 @@
+/* Bodies of the non-chart widgets. Every class starts with "ow-". */
+
+.ow-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-2);
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  text-align: center;
+}
+
+.ow-more {
+  display: flex;
+  align-items: center;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+}
+.widget[data-tone-fill] .ow-more {
+  color: inherit;
+  opacity: 0.78;
+}
+
+/* A small state mark: a disc in the status fill. */
+.ow-mark {
+  flex: none;
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--neutral-fill);
+}
+.ow-mark[data-level='critical'] {
+  background: var(--critical-fill);
+}
+.ow-mark[data-level='warning'] {
+  background: var(--warning-fill);
+}
+.ow-mark[data-level='good'] {
+  background: var(--good-fill);
+}
+.ow-mark[data-level='info'] {
+  background: var(--info-fill);
+}
+.ow-mark[data-level='neutral'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--ink-3);
+}
+/* On a filled tile, a mark of the tile's own state turns to the tile's ink. */
+.widget[data-tone-fill='critical'] .ow-mark[data-level='critical'],
+.widget[data-tone-fill='warning'] .ow-mark[data-level='warning'],
+.widget[data-tone-fill='good'] .ow-mark[data-level='good'] {
+  background: currentColor;
+}
+.widget[data-tone-fill] .ow-mark[data-level='neutral'] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.ow-swatch {
+  flex: none;
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- note */
+
+.ow-note {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}
+
+.ow-note--tint {
+  border-radius: var(--r-tile);
+  background: color-mix(in srgb, var(--ow-hue) calc(var(--tint-alpha) * 100%), transparent);
+  color: var(--ink);
+}
+
+/* A one-line note drawn as a section heading, at the bottom of its box. */
+.ow-note--heading {
+  justify-content: flex-end;
+}
+.ow-note--heading > .section-heading {
+  flex: none;
+  height: min(100%, 2.5rem);
+}
+
+.ow-note__flow {
+  min-height: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ow-note__flow > :first-child {
+  margin-top: 0;
+}
+.ow-note__flow > :last-child {
+  margin-bottom: 0;
+}
+.ow-note__flow p,
+.ow-note__flow ul,
+.ow-note__flow ol,
+.ow-note__flow blockquote,
+.ow-note__flow table,
+.ow-note__flow pre {
+  margin: 0 0 0.55em;
+}
+.ow-note__flow h1,
+.ow-note__flow h2,
+.ow-note__flow h3,
+.ow-note__flow h4,
+.ow-note__flow h5,
+.ow-note__flow h6 {
+  margin: 0.6em 0 0.3em;
+  color: var(--ink);
+  font-weight: var(--fw-strong);
+  line-height: 1.2;
+}
+.ow-note__flow h1 {
+  font-size: 1.6em;
+}
+.ow-note__flow h2 {
+  font-size: 1.33em;
+}
+.ow-note__flow h3 {
+  font-size: 1.15em;
+}
+.ow-note__flow h4,
+.ow-note__flow h5,
+.ow-note__flow h6 {
+  font-size: 1em;
+}
+.ow-note__flow strong,
+.ow-note__flow b {
+  color: var(--ink);
+  font-weight: var(--fw-strong);
+}
+.ow-note__flow a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.ow-note__flow ul,
+.ow-note__flow ol {
+  padding-left: 1.25em;
+}
+.ow-note__flow li {
+  margin: 0.15em 0;
+}
+.ow-note__flow li::marker {
+  color: var(--ink-3);
+}
+.ow-note__flow blockquote {
+  padding-left: 0.8em;
+  border-left: 2px solid var(--rule-strong);
+}
+.ow-note__flow hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 0.7em 0;
+}
+.ow-note__flow code,
+.ow-note__flow pre {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-weight: var(--fw-medium);
+}
+.ow-note__flow pre {
+  white-space: pre-wrap;
+}
+.ow-note__flow table {
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.ow-note__flow th,
+.ow-note__flow td {
+  padding: 0.25em 0.8em 0.25em 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+.ow-note__flow th {
+  color: var(--ink);
+  font-weight: var(--fw-medium);
+}
+.ow-note__flow img {
+  display: block;
+  max-width: 100%;
+  /* Leave room for a line or two of text beside the image. */
+  max-height: calc(var(--ow-note-h) * 0.72);
+  object-fit: contain;
+  border-radius: var(--r-mark);
+}
+.ow-note[style*='text-align: center'] .ow-note__flow img {
+  margin-inline: auto;
+}
+.ow-note[style*='text-align: right'] .ow-note__flow img {
+  margin-left: auto;
+}
+
+/* On a vivid fill every part of the note takes the fill's ink. */
+.ow-note[data-ink] .ow-note__flow :is(h1, h2, h3, h4, h5, h6, strong, b, code, pre, th),
+.ow-note[data-ink] .ow-note__flow li::marker {
+  color: inherit;
+}
+.ow-note[data-ink] .ow-note__flow a {
+  text-decoration-color: currentColor;
+}
+.ow-note[data-ink] .ow-note__flow :is(hr, td, th) {
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+/* A one-line note is a section label. */
+.widget[data-tone-fill] .ow-note,
+.widget[data-tone-fill] .ow-note__flow :is(h1, h2, h3, strong, b) {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- text */
+
+.ow-text {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--ink);
+}
+.ow-text__line {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.widget[data-tone-fill] .ow-text {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- image */
+
+.ow-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ow-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ow-image--missing {
+  flex-direction: column;
+  gap: var(--s-2);
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  text-align: center;
+}
+.ow-image__icon {
+  width: 2rem;
+  height: 2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+
+/* ---------------------------------------------------------------- stream */
+
+.ow-stream {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: var(--fs-label);
+}
+.ow-stream__list {
+  flex: none;
+  will-change: transform;
+}
+.ow-stream__row {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+.ow-stream__row > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ow-stream__head {
+  align-items: end;
+  padding-bottom: var(--s-1);
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+}
+.ow-stream__bar {
+  align-self: stretch;
+  margin: 3px 0;
+  border-radius: 2px;
+  background: var(--rule);
+}
+.ow-stream__row[data-level='error'] .ow-stream__bar {
+  background: var(--critical-fill);
+}
+.ow-stream__row[data-level='warn'] .ow-stream__bar {
+  background: var(--warning-fill);
+}
+.ow-stream__time {
+  color: var(--ink-3);
+}
+.ow-stream__origin,
+.ow-stream__field {
+  color: var(--ink-2);
+}
+.ow-stream__message {
+  color: var(--ink);
+}
+.ow-stream__row[data-level='quiet'] .ow-stream__message {
+  color: color-mix(in srgb, var(--ink) 82%, var(--ink-2));
+}
+.widget[data-tone-fill]
+  .ow-stream
+  :is(.ow-stream__time, .ow-stream__origin, .ow-stream__field, .ow-stream__message) {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- monitors */
+
+.ow-counts {
+  display: flex;
+  align-items: flex-end;
+}
+.ow-counts__cell {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.ow-counts__figure {
+  display: block;
+  font-weight: var(--fw-figure);
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ow-counts__label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+  overflow: hidden;
+}
+[data-state='alert'] > .ow-counts__figure {
+  color: var(--critical-text);
+}
+[data-state='warn'] > .ow-counts__figure {
+  color: var(--warning-text);
+}
+[data-state='no_data'] > .ow-counts__figure {
+  color: var(--ink-2);
+}
+[data-quiet] > .ow-counts__figure {
+  color: var(--ink-3);
+}
+[data-calm] > .ow-counts__figure {
+  color: var(--ink);
+}
+
+.ow-counts--inline {
+  align-items: center;
+  gap: 1.25em;
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+.ow-counts__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  white-space: nowrap;
+}
+.ow-counts__item .ow-counts__figure {
+  display: inline;
+}
+.ow-counts__item .ow-counts__label {
+  font-size: 0.6em;
+}
+.ow-counts__sentence {
+  color: var(--ink);
+  font-size: 0.75em;
+  font-weight: var(--fw-medium);
+}
+.ow-counts__item[data-state='alert'] > .ow-counts__figure {
+  color: var(--critical-text);
+}
+.ow-counts__item[data-state='warn'] > .ow-counts__figure {
+  color: var(--warning-text);
+}
+
+.widget[data-tone-fill] :is(.ow-counts__figure, .ow-counts__label, .ow-counts__sentence) {
+  color: inherit !important;
+}
+.widget[data-tone-fill] [data-quiet] > .ow-counts__figure,
+.widget[data-tone-fill] [data-quiet] > .ow-counts__label {
+  opacity: 0.72;
+}
+
+.ow-mlist {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: var(--fs-label);
+}
+.ow-mlist__row {
+  flex: none;
+  display: grid;
+  align-items: center;
+  column-gap: var(--s-3);
+  min-width: 0;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--rule);
+}
+.ow-mlist__row > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ow-mlist__name {
+  color: var(--ink);
+}
+.ow-mlist__scope {
+  color: var(--ink-2);
+}
+.ow-mlist__since {
+  color: var(--ink-3);
+  text-align: right;
+}
+.ow-mlist__row[data-quiet] .ow-mlist__name {
+  color: var(--ink-2);
+}
+.ow-mlist__row[data-quiet] .ow-mlist__scope {
+  color: var(--ink-3);
+}
+.widget[data-tone-fill] .ow-mlist__row {
+  border-bottom-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+.widget[data-tone-fill] .ow-mlist__row > span {
+  color: inherit;
+}
+.widget[data-tone-fill] .ow-mlist__row[data-quiet] {
+  opacity: 0.72;
+}
+
+.ow-both {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ---------------------------------------------------------------- slo */
+
+.ow-slo {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  overflow: hidden;
+}
+.ow-slo__figure {
+  font-weight: var(--fw-figure);
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ow-slo__unit {
+  font-size: 0.5em;
+  font-weight: var(--fw-medium);
+  margin-left: 0.06em;
+  color: var(--ink-2);
+}
+.ow-slo[data-state='breached'] .ow-slo__figure {
+  color: var(--critical-text);
+}
+.ow-slo[data-state='warning'] .ow-slo__figure {
+  color: var(--warning-text);
+}
+.ow-slo[data-state='no_data'] .ow-slo__figure {
+  color: var(--ink-3);
+}
+.ow-slo__meta {
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ow-slo__budget {
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+}
+.ow-slo--compact {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--s-4);
+}
+.ow-slo__side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.ow-meter {
+  --ow-meter: var(--neutral-fill);
+  display: block;
+  position: relative;
+  height: 0.375rem;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  /* The track is a lighter step of the fill's own color. */
+  background: color-mix(in srgb, var(--ow-meter) 24%, var(--wall));
+}
+.ow-meter[data-level='good'] {
+  --ow-meter: var(--good-fill);
+}
+.ow-meter[data-level='warning'] {
+  --ow-meter: var(--warning-fill);
+}
+.ow-meter[data-level='critical'] {
+  --ow-meter: var(--critical-fill);
+}
+.ow-meter[data-level='neutral'] {
+  --ow-meter: var(--ink-3);
+}
+.ow-meter__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--ow-meter);
+  transition: width var(--t-data) var(--ease);
+}
+.widget[data-tone-fill] .ow-meter {
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+.widget[data-tone-fill] .ow-meter__fill {
+  background: currentColor;
+}
+.widget[data-tone-fill] :is(.ow-slo__figure, .ow-slo__unit, .ow-slo__meta, .ow-slo__budget) {
+  color: inherit;
+}
+
+.ow-slolist {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: var(--fs-label);
+}
+.ow-slolist__row {
+  flex: none;
+  display: grid;
+  align-items: center;
+  column-gap: var(--s-4);
+  min-width: 0;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--rule);
+}
+.ow-slolist__row > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ow-slolist__head {
+  align-items: end;
+  padding-bottom: var(--s-1);
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  border-bottom: 0;
+}
+.ow-num {
+  text-align: right;
+}
+.ow-slolist__name {
+  color: var(--ink);
+}
+.ow-slolist__window {
+  color: var(--ink-3);
+}
+.ow-slolist__achieved {
+  color: var(--ink);
+  font-weight: var(--fw-medium);
+}
+.ow-slolist__row[data-state='breached'] .ow-slolist__achieved {
+  color: var(--critical-text);
+}
+.ow-slolist__row[data-state='warning'] .ow-slolist__achieved {
+  color: var(--warning-text);
+}
+.ow-slolist__row[data-state='no_data'] .ow-slolist__achieved {
+  color: var(--ink-3);
+}
+.ow-slolist__target {
+  color: var(--ink-3);
+}
+.ow-slolist__budget {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  column-gap: var(--s-2);
+  color: var(--ink-2);
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------- check */
+
+.ow-check {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ow-check__main {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.ow-check__label {
+  color: var(--ink);
+  font-weight: var(--fw-strong);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.ow-check__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ow-check__count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.ow-statemark {
+  flex: none;
+}
+.ow-statemark__disc {
+  fill: var(--neutral-fill);
+}
+.ow-statemark__glyph {
+  fill: none;
+  stroke: var(--neutral-on);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ow-statemark[data-level='good'] .ow-statemark__disc {
+  fill: var(--good-fill);
+}
+.ow-statemark[data-level='good'] .ow-statemark__glyph {
+  stroke: var(--good-on);
+}
+.ow-statemark[data-level='warning'] .ow-statemark__disc {
+  fill: var(--warning-fill);
+}
+.ow-statemark[data-level='warning'] .ow-statemark__glyph {
+  stroke: var(--warning-on);
+}
+.ow-statemark[data-level='critical'] .ow-statemark__disc {
+  fill: var(--critical-fill);
+}
+.ow-statemark[data-level='critical'] .ow-statemark__glyph {
+  stroke: var(--critical-on);
+}
+.ow-statemark[data-on-fill] .ow-statemark__disc {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.ow-statemark[data-on-fill] .ow-statemark__glyph {
+  stroke: currentColor;
+}
+.widget[data-tone-fill] :is(.ow-check__label, .ow-check__foot) {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- hostmap and geomap */
+
+.ow-hostmap {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ow-hostmap__svg {
+  display: block;
+  flex: none;
+  overflow: hidden;
+}
+.ow-hostmap__svg polygon {
+  stroke: var(--wall);
+  stroke-width: 0;
+  transition: fill var(--t-data) var(--ease);
+}
+.ow-hostmap__label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  height: 100%;
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ow-hostmap__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ow-hostmap__count {
+  flex: none;
+  color: var(--ink-3);
+}
+.ow-hostmap__legend {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+}
+
+.ow-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+}
+.ow-scale__steps {
+  display: inline-flex;
+  gap: 2px;
+}
+.ow-scale__step {
+  width: 1rem;
+  height: 0.5rem;
+}
+.ow-scale__step:first-child {
+  border-radius: 2px 0 0 2px;
+}
+.ow-scale__step:last-child {
+  border-radius: 0 2px 2px 0;
+}
+
+.ow-geo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.ow-geo--side {
+  flex-direction: row;
+  align-items: center;
+}
+.ow-geo__area {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ow-geo__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ow-geo__map {
+  display: block;
+  flex: none;
+}
+.ow-geo__shape {
+  stroke: var(--wall);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  transition: fill var(--t-data) var(--ease);
+}
+.ow-geo__panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.ow-geo__strip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-6);
+  max-width: 100%;
+  overflow: hidden;
+}
+.ow-geo__top {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  font-size: var(--fs-label);
+}
+.ow-geo__strip .ow-geo__top {
+  flex-direction: row;
+  gap: var(--s-6);
+}
+.ow-geo__country {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  white-space: nowrap;
+}
+.ow-geo__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+.ow-geo__value {
+  color: var(--ink-2);
+  margin-left: var(--s-2);
+}
+
+/* ---------------------------------------------------------------- unsupported */
+
+.ow-unsupported {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  overflow: hidden;
+  color: var(--ink-3);
+}
+.ow-unsupported__title {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-medium);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ow-unsupported__reason {
+  font-size: var(--fs-label);
+  line-height: 1.4;
+}

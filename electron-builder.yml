@@ -1,0 +1,51 @@
+# Windows desktop build. Run "npm run build" and "npm run build:desktop" first, then:
+#   npx electron-builder --win --x64 --publish never
+appId: io.github.tomjones.dd-wallboard
+productName: DD Wallboard
+copyright: Copyright (c) 2026 Thomas Jones
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - package.json
+  - dist/**
+  - '!**/*.map'
+
+asar: true
+npmRebuild: false
+electronLanguages:
+  - en-US
+
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+
+win:
+  executableName: dd-wallboard
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+
+nsis:
+  oneClick: true
+  perMachine: false
+  allowElevation: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: DD Wallboard
+  uninstallDisplayName: DD Wallboard
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  artifactName: dd-wallboard-${version}-setup.${ext}
+
+portable:
+  artifactName: dd-wallboard-${version}-portable.${ext}

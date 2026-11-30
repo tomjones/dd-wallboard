@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>dd-wallboard</title>
+    <script>
+      // Set the theme before anything paints: the address, then the saved choice.
+      (function () {
+        var setting = 'dark';
+        try {
+          var saved = JSON.parse(localStorage.getItem('ddw.theme') || 'null');
+          if (saved === 'dark' || saved === 'light' || saved === 'system') setting = saved;
+        } catch (e) {}
+        var match = /[?&]theme=(dark|light|system)\b/.exec(location.hash);
+        if (match) setting = match[1];
+        if (setting === 'system') {
+          setting =
+            window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', setting);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

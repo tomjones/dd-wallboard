@@ -1,0 +1,220 @@
+/* Chart widget bodies. Shared primitives live in src/web/charts/charts.css. */
+
+.cw-more {
+  display: flex;
+  align-items: center;
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+}
+
+/* Toplist */
+.cw-toplist {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-label);
+}
+
+.cw-toplist__row {
+  flex: none;
+  display: grid;
+  grid-template-areas:
+    'label value'
+    'track track';
+  align-content: center;
+  column-gap: var(--s-3);
+  row-gap: 0.4rem;
+  min-width: 0;
+}
+
+.cw-toplist--inline .cw-toplist__row {
+  grid-template-areas: 'label track value';
+  align-items: center;
+  align-content: normal;
+  column-gap: var(--s-4);
+}
+
+.cw-toplist__label {
+  grid-area: label;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.cw-toplist__value {
+  grid-area: value;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: var(--fw-medium);
+  line-height: 1.2;
+}
+
+.cw-toplist__track {
+  grid-area: track;
+  position: relative;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--track);
+}
+
+.cw-toplist__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  transition:
+    width var(--t-data) var(--ease),
+    left var(--t-data) var(--ease);
+}
+
+/* Table */
+.cw-table {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-label);
+}
+
+.cw-table__row {
+  flex: none;
+  display: grid;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cw-table__head {
+  color: var(--ink-2);
+  font-weight: var(--fw-medium);
+  border-bottom-color: var(--rule-strong);
+}
+
+.cw-table__cell {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cw-table__cell--num {
+  text-align: right;
+}
+
+.cw-table__row:not(.cw-table__head) .cw-table__cell--num {
+  font-weight: var(--fw-medium);
+}
+
+.cw-table__cell--fill {
+  overflow: visible;
+}
+
+.cw-table__chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--r-mark);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  line-height: 1.25;
+}
+
+.cw-fill--good .cw-table__chip {
+  background: var(--good-fill);
+  color: var(--good-on);
+}
+.cw-fill--warning .cw-table__chip {
+  background: var(--warning-fill);
+  color: var(--warning-on);
+}
+.cw-fill--critical .cw-table__chip {
+  background: var(--critical-fill);
+  color: var(--critical-on);
+}
+.cw-fill--info .cw-table__chip {
+  background: var(--info-fill);
+  color: var(--info-on);
+}
+.cw-fill--neutral .cw-table__chip {
+  background: var(--neutral-fill);
+  color: var(--neutral-on);
+}
+
+/* Change */
+.cw-change {
+  display: flex;
+  flex-direction: column;
+}
+
+.cw-change__row {
+  flex: none;
+  display: grid;
+  align-items: center;
+  column-gap: var(--s-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.cw-change__row:last-of-type {
+  border-bottom: 0;
+}
+
+.cw-change__label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+
+.cw-change__value {
+  text-align: right;
+  font-weight: var(--fw-strong);
+  white-space: nowrap;
+}
+
+.cw-change__delta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35em;
+  white-space: nowrap;
+  font-weight: var(--fw-medium);
+}
+
+.cw-change__abs {
+  margin-left: 0.25em;
+  opacity: 0.8;
+}
+
+.cw-change__glyph {
+  flex: none;
+}
+
+.cw-change__caption {
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cw-change__caption--top {
+  display: flex;
+  align-items: flex-start;
+  flex: none;
+}
+
+.cw-change__hero-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.cw-change__hero-line .cw-change__caption {
+  font-size: 0.62em;
+  font-size: max(var(--fs-micro), 0.62em);
+}

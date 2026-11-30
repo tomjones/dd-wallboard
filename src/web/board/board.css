@@ -1,0 +1,523 @@
+/*
+ * The wall: a slim header, the pages of widgets, a thin page line at the
+ * bottom edge, and the control bar that appears when someone moves.
+ */
+
+.wb-wall {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--wb-margin) var(--wb-margin) 0;
+  --wb-slide: 1.5rem;
+}
+.wb-wall:not([data-awake]),
+.wb-wall:not([data-awake]) * {
+  cursor: none;
+}
+
+/* ------------------------------------------------------------ header */
+
+.wb-header {
+  flex: none;
+  height: var(--wb-header);
+  margin-bottom: var(--wb-header-gap);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8);
+  min-width: 0;
+}
+
+.wb-header__lead {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+}
+
+.wb-header__title {
+  margin: 0;
+  min-width: 0;
+  flex: 0 1 auto;
+  font-size: var(--fs-board);
+  font-weight: var(--fw-strong);
+  line-height: 1.15;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-header__meta {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-6);
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.wb-header__meta time {
+  color: var(--ink);
+  font-weight: var(--fw-medium);
+}
+.wb-header__problem {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  white-space: normal;
+  max-width: 28rem;
+  text-align: right;
+}
+
+/* The tab on show, after the board title. */
+.wb-header__tab {
+  margin: 0;
+  min-width: 0;
+  flex: 0 1 auto;
+  font-size: var(--fs-section);
+  font-weight: var(--fw-regular);
+  line-height: 1.15;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Kept for screen readers, not drawn. */
+.wb-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ pages */
+
+.wb-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.wb-page {
+  position: absolute;
+  inset: 0 0 auto 0;
+}
+.wb-page--in {
+  animation: wb-page-in var(--t-page) var(--ease) both;
+}
+.wb-page--out {
+  pointer-events: none;
+  animation: wb-page-out var(--t-page) var(--ease) both;
+}
+.wb-page[data-direction='-1'] {
+  --wb-slide-dir: -1;
+}
+@keyframes wb-page-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--wb-slide) * var(--wb-slide-dir, 1)));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wb-page-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--wb-slide) * var(--wb-slide-dir, 1) * -1));
+  }
+}
+
+.wb-slot {
+  position: absolute;
+}
+
+.wb-empty {
+  margin: 0;
+  padding-top: var(--s-12);
+  color: var(--ink-3);
+  font-size: var(--fs-body);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------ group headings */
+
+/* The heading itself is .section-heading in base.css, shared with notes used as headings. */
+.wb-heading__more {
+  flex: none;
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  padding-top: 0.25rem;
+}
+
+/* ------------------------------------------------------------ page line */
+
+.wb-progress {
+  position: fixed;
+  left: var(--wb-margin);
+  right: var(--wb-margin);
+  bottom: calc(var(--wb-margin) * 0.4);
+  height: 3px;
+  display: flex;
+  gap: var(--s-2);
+}
+.wb-progress__seg {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--track);
+}
+.wb-progress__seg[data-state='done'] {
+  background: var(--rule-strong);
+}
+.wb-progress__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ink-3);
+  transform-origin: left center;
+  animation: wb-dwell var(--wb-dwell) linear both;
+}
+.wb-progress[data-paused] .wb-progress__fill {
+  animation-play-state: paused;
+}
+.wb-progress[data-off] .wb-progress__fill {
+  animation: none;
+}
+@keyframes wb-dwell {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ------------------------------------------------------------ controls */
+
+.wb-controls {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--wb-margin) * 0.4 + 1.25rem);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1) var(--s-2);
+  max-width: calc(100vw - 2 * var(--wb-margin));
+  width: max-content;
+  padding: var(--s-2);
+  border-radius: calc(var(--r-control) + var(--s-1));
+  background: var(--wall-raised);
+  box-shadow: var(--shadow-float);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.75rem);
+  transition:
+    opacity var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.wb-controls[data-visible] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.wb-controls__rule {
+  width: 1px;
+  height: 1.5rem;
+  background: var(--rule);
+  margin: 0 var(--s-1);
+}
+
+.wb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 2.5rem;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.wb-btn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.wb-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  background: transparent;
+}
+.wb-btn--icon {
+  width: 2.5rem;
+  padding: 0;
+  justify-content: center;
+}
+.wb-btn[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.wb-seg {
+  display: inline-flex;
+  padding: 0.1875rem;
+  border-radius: var(--r-control);
+  background: var(--wall-sunken);
+}
+.wb-seg__item {
+  height: 2.125rem;
+  min-width: 2.5rem;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: calc(var(--r-control) - 0.1875rem);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.wb-seg__item:hover {
+  color: var(--ink);
+}
+.wb-seg__item[aria-checked='true'] {
+  background: var(--control-selected);
+  color: var(--ink);
+  box-shadow: 0 1px 2px var(--rule);
+}
+
+.wb-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.wb-pager__count {
+  min-width: 3.5rem;
+  text-align: center;
+  color: var(--ink);
+  font-weight: var(--fw-medium);
+}
+
+.wb-var {
+  display: inline-flex;
+  gap: var(--s-2);
+}
+.wb-var__name {
+  color: var(--ink-3);
+}
+.wb-var__value {
+  color: var(--ink);
+}
+
+.wb-menu {
+  position: relative;
+}
+.wb-menu__panel {
+  position: absolute;
+  bottom: calc(100% + var(--s-3));
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 13rem;
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--s-1);
+  border-radius: var(--r-control);
+  background: var(--wall-raised);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+}
+.wb-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 2.5rem;
+  padding: 0 var(--s-3) 0 var(--s-2);
+  border: 0;
+  border-radius: calc(var(--r-control) - var(--s-1));
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-label);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wb-menu__item:hover,
+.wb-menu__item:focus-visible {
+  background: var(--hover);
+}
+.wb-menu__check {
+  width: 1.25rem;
+  display: inline-flex;
+  justify-content: center;
+  color: var(--focus);
+}
+.wb-menu__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  min-width: 18rem;
+}
+.wb-menu__label {
+  color: var(--ink-2);
+}
+.wb-input {
+  height: 2.5rem;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--rule);
+  border-radius: calc(var(--r-control) - var(--s-1));
+  background: var(--wall-sunken);
+  color: var(--ink);
+}
+.wb-input:focus {
+  border-color: var(--focus);
+  outline: none;
+}
+
+.wb-switch {
+  position: relative;
+  width: 2rem;
+  height: 1.125rem;
+  border-radius: 1rem;
+  background: var(--rule-strong);
+  transition: background-color var(--t-fast) var(--ease);
+}
+.wb-switch::after {
+  content: '';
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--wall-raised);
+  transition: transform var(--t-fast) var(--ease);
+}
+[aria-checked='true'] > .wb-switch {
+  background: var(--focus);
+}
+[aria-checked='true'] > .wb-switch::after {
+  transform: translateX(0.875rem);
+}
+
+/* ------------------------------------------------------------ key list */
+
+.wb-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--wall) 60%, transparent);
+}
+.wb-keys {
+  min-width: 26rem;
+  padding: var(--s-6) var(--s-8) var(--s-8);
+  border-radius: calc(var(--r-control) * 1.5);
+  background: var(--wall-raised);
+  box-shadow: var(--shadow-float);
+}
+.wb-keys:focus {
+  outline: none;
+}
+.wb-keys__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--s-4);
+}
+.wb-keys h2 {
+  margin: 0;
+  font-size: var(--fs-section);
+  font-weight: var(--fw-strong);
+}
+.wb-keys dl {
+  margin: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.wb-keys__row {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  align-items: baseline;
+  gap: var(--s-4);
+  font-size: var(--fs-body);
+}
+.wb-keys dt {
+  margin: 0;
+}
+.wb-keys dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+kbd {
+  display: inline-block;
+  min-width: 1.75rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--wall-sunken);
+  box-shadow: inset 0 -1px 0 var(--rule-strong);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------ loading and errors */
+
+.wb-message {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-4);
+  padding: var(--s-8);
+  text-align: center;
+}
+.wb-message h1 {
+  margin: 0;
+  font-size: var(--fs-board);
+  font-weight: var(--fw-strong);
+}
+.wb-message p {
+  margin: 0 0 var(--s-4);
+  max-width: 36rem;
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+}
+.wb-message__wait {
+  color: var(--ink-3) !important;
+  animation: wb-appear var(--t-page) var(--ease) 600ms both;
+}
+@keyframes wb-appear {
+  from {
+    opacity: 0;
+  }
+}

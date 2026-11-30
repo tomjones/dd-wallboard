@@ -1,0 +1,243 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--wall);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-regular);
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  transition:
+    background-color var(--t-data) var(--ease),
+    color var(--t-data) var(--ease);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* A widget: a title line and a body, set straight on the wall. */
+.widget {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.widget__title {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-medium);
+  line-height: 1.25;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.widget__body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+.widget__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A timeframe the author pinned to this widget, after the title. */
+.widget__pinned {
+  flex: none;
+  color: var(--ink-3);
+  font-weight: var(--fw-regular);
+}
+.widget[data-tone-fill] .widget__pinned {
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* The last refresh failed and the data shown is older: a small hollow ring. */
+.widget__stale {
+  flex: none;
+  align-self: center;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-3);
+}
+.widget[data-tone-fill] .widget__stale {
+  border-color: currentColor;
+  opacity: 0.75;
+}
+
+/* A widget that failed before it had any data: one quiet sentence. */
+.widget__error {
+  margin: 0;
+  max-width: 34em;
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  line-height: 1.4;
+}
+
+/* Before the first data: a faint, still shape of what is coming. */
+.widget__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.widget__placeholder span {
+  display: block;
+  border-radius: var(--r-mark);
+  background: var(--track);
+}
+.widget__placeholder--chart {
+  justify-content: flex-end;
+}
+.widget__placeholder--chart span {
+  display: none;
+}
+.widget__placeholder--chart span:first-child {
+  display: block;
+  height: 1px;
+  border-radius: 0;
+  background: var(--rule);
+}
+.widget__placeholder--figure {
+  justify-content: center;
+}
+.widget__placeholder--figure span {
+  display: none;
+}
+.widget__placeholder--figure span:first-child {
+  display: block;
+  width: min(55%, 9rem);
+  height: min(55%, 3.25rem);
+}
+.widget__placeholder--list {
+  padding-top: 0.375rem;
+}
+.widget__placeholder--list span {
+  height: 0.625rem;
+}
+.widget__placeholder--list span:nth-child(1) {
+  width: 82%;
+}
+.widget__placeholder--list span:nth-child(2) {
+  width: 64%;
+}
+.widget__placeholder--list span:nth-child(3) {
+  width: 73%;
+}
+
+/* A short filled value tile: the title on the left, the figure on the right. */
+.widget--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-3);
+}
+.widget--inline > .widget__title {
+  flex: none;
+  margin: 0;
+}
+.widget--inline > .widget__body {
+  align-self: stretch;
+}
+
+/* A widget whose data carries a filled state: the tile is the state. */
+.widget[data-tone-fill] {
+  border-radius: var(--r-tile);
+  padding: var(--s-3) var(--s-4);
+  transition: background-color var(--t-data) var(--ease);
+}
+.widget[data-tone-fill] .widget__title {
+  color: inherit;
+  opacity: 0.86;
+}
+.widget[data-tone-fill='good'] {
+  background: var(--good-fill);
+  color: var(--good-on);
+}
+.widget[data-tone-fill='warning'] {
+  background: var(--warning-fill);
+  color: var(--warning-on);
+}
+.widget[data-tone-fill='critical'] {
+  background: var(--critical-fill);
+  color: var(--critical-on);
+}
+.widget[data-tone-fill='info'] {
+  background: var(--info-fill);
+  color: var(--info-on);
+}
+.widget[data-tone-fill='neutral'] {
+  background: var(--neutral-fill);
+  color: var(--neutral-on);
+}
+
+/* A section heading: a group's title, or a note used as one. A small swatch,
+   the title at the section size, and a hairline rule along the bottom. */
+.section-heading {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.section-heading__swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.1875rem;
+  background: var(--section-hue);
+}
+.section-heading__title {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-section);
+  font-weight: var(--fw-medium);
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Figures that align in columns. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
