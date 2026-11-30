@@ -446,8 +446,8 @@ describe('treemap color', () => {
     expect(treemapHue('categorical')).toBe('blue');
     expect(treemapHue('semantic')).toBe('blue');
     expect(treemapHue('green')).toBe('green');
-    expect(treemapShade(100, 100)).toBe(1);
-    expect(treemapShade(0, 100)).toBeCloseTo(0.3);
+    expect(treemapShade(100, 100)).toBeCloseTo(0.62);
+    expect(treemapShade(0, 100)).toBeCloseTo(0.2);
     expect(treemapShade(50, 100)).toBeGreaterThan(treemapShade(20, 100));
   });
 });

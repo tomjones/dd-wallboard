@@ -12,13 +12,13 @@ import {
   countEntries,
   monitorsTone,
   worstFirst,
-} from '../../src/web/widgets/other/monitors';
+} from '../../src/web/widgets/other/monitorRules';
 import {
   budgetText,
   formatAchieved,
   targetDecimals,
   windowLabel,
-} from '../../src/web/widgets/other/slo';
+} from '../../src/web/widgets/other/sloRules';
 import { checkTone } from '../../src/web/widgets/other/Check';
 import { geoPosition } from '../../src/web/widgets/other/Geomap';
 import { rampPosition } from '../../src/web/widgets/other/ScaleLegend';

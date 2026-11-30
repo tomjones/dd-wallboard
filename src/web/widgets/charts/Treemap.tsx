@@ -28,9 +28,13 @@ export function treemapHue(palette: Palette): Palette {
   return ONE_HUE.has(palette) ? palette : 'blue';
 }
 
-/** Where a cell sits on the ramp: 0.3 for the smallest share, 1 for the largest cell. */
+/**
+ * Where a cell sits on the ramp: 0.2 for the smallest share, 0.62 for the
+ * largest cell. The ramp's far end is the palest step on the dark wall, and a
+ * treemap is one large block, so it stops short of that end.
+ */
 export function treemapShade(value: number, max: number): number {
-  return max > 0 ? 0.3 + 0.7 * Math.max(0, Math.min(1, value / max)) : 0.3;
+  return max > 0 ? 0.2 + 0.42 * Math.max(0, Math.min(1, value / max)) : 0.2;
 }
 
 /**

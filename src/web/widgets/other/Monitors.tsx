@@ -1,7 +1,7 @@
 import { formatAgo } from '../../../shared/format';
 import type { MonitorItem, MonitorState, MonitorsData } from '../../../shared/model';
 import type { WidgetProps } from '../types';
-import { STATE_LABEL, STATE_LEVEL, allOk, countEntries, totalCount, worstFirst } from './monitors';
+import { STATE_LABEL, STATE_LEVEL, allOk, countEntries, totalCount, worstFirst } from './monitorRules';
 import { fitListRows } from './streamLayout';
 import { Empty, estimateWidth, fitLine, useFontsReady, useRem } from './util';
 

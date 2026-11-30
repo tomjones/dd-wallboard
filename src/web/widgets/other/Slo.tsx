@@ -8,7 +8,7 @@ import {
   formatAchieved,
   formatTarget,
   windowLabel,
-} from './slo';
+} from './sloRules';
 import { fitListRows } from './streamLayout';
 import { Empty, fitLine, useFontsReady, useRem } from './util';
 

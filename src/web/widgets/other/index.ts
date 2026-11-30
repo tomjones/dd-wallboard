@@ -5,7 +5,7 @@ import { GeomapBody } from './Geomap';
 import { HostmapBody } from './Hostmap';
 import { ImageBody } from './Image';
 import { MonitorsBody } from './Monitors';
-import { monitorsTone } from './monitors';
+import { monitorsTone } from './monitorRules';
 import { NoteBody } from './Note';
 import { SloBody } from './Slo';
 import { StreamBody } from './Stream';
