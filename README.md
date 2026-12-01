@@ -62,7 +62,11 @@ key to show the controls. They hide again after three seconds.
 - The wall keeps the arrangement you built in Datadog, including groups, tabs and free layouts.
 - A dashboard taller than the screen is split into evenly filled pages at group boundaries, and the wall
   turns a page every 30 seconds. A line along the bottom edge shows which page is up.
+- **One page** in the control bar holds a dashboard to a single screen. A long dashboard is drawn
+  smaller, type and widgets together, until it fits.
 - Each Datadog tab is its own set of pages. The wall stays on one tab, or cycles through all of them.
+- A list shortens its rows, and a top list wraps into columns, until every row shows. **Top rows** in the
+  control bar keeps the rows tall and counts the ones left out.
 - A filled block of color always means a state: a value past one of its thresholds, or monitors in alert.
 - The dark and light themes can follow the operating system.
 - Template variables can be changed from the control bar.
@@ -83,6 +87,7 @@ key to show the controls. They hide again after three seconds.
 | Left, right | Previous and next page                 |
 | Up, down    | Previous and next tab                  |
 | Space       | Pause or resume turning pages          |
+| `P`         | Fit on one page, or split into pages   |
 | Escape      | Back to the dashboards                 |
 | `?`         | The key list                           |
 
@@ -91,7 +96,7 @@ key to show the controls. They hide again after three seconds.
 The address of a wall carries its settings, so a kiosk browser can be pointed at one:
 
 ```
-http://127.0.0.1:4680/#/board/abc-def-ghi?tf=4h&theme=dark&tab=2&rotate=60&density=compact&var.env=prod
+http://127.0.0.1:4680/#/board/abc-def-ghi?tf=4h&theme=dark&tab=2&rotate=60&fit=one&var.env=prod
 ```
 
 | Part         | Values                                                                                  |
@@ -101,6 +106,8 @@ http://127.0.0.1:4680/#/board/abc-def-ghi?tf=4h&theme=dark&tab=2&rotate=60&densi
 | `tab`        | A tab's name, its number, or `all`                                                      |
 | `rotate`     | Seconds per page: `15`, `30`, `60`, or `off`                                            |
 | `density`    | `comfortable` or `compact`                                                              |
+| `fit`        | `one` to hold the dashboard, or each tab, to one page                                   |
+| `lists`      | `top` to keep list rows tall and leave out the ones that do not fit                     |
 | `var.<name>` | A template variable value, or several separated by commas                               |
 
 ## Command-line options

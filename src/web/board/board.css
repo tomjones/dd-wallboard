@@ -208,7 +208,7 @@
 .wb-controls {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--wb-margin) * 0.4 + 1.25rem);
+  bottom: var(--ui-bottom, calc(var(--wb-margin) * 0.4 + 1.25rem));
   z-index: 10;
   display: flex;
   flex-wrap: wrap;
@@ -225,7 +225,9 @@
   font-size: var(--fs-label);
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 0.75rem);
+  /* The bar keeps its own size: the wall scales it back from the wall's rem. */
+  transform-origin: 50% 100%;
+  transform: translate(-50%, 0.75rem) scale(var(--ui-zoom, 1));
   transition:
     opacity var(--t-fast) var(--ease),
     transform var(--t-fast) var(--ease);
@@ -233,7 +235,16 @@
 .wb-controls[data-visible] {
   opacity: 1;
   pointer-events: auto;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, 0) scale(var(--ui-zoom, 1));
+}
+
+/* A rule where the bar breaks into rows takes a line of its own. */
+.wb-controls__rule[data-break] {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 0;
+  margin: 0;
+  background: transparent;
 }
 
 .wb-controls__rule {
@@ -436,6 +447,7 @@
   background: color-mix(in srgb, var(--wall) 60%, transparent);
 }
 .wb-keys {
+  transform: scale(var(--ui-zoom, 1));
   min-width: 26rem;
   padding: var(--s-6) var(--s-8) var(--s-8);
   border-radius: calc(var(--r-control) * 1.5);

@@ -5,7 +5,7 @@
  */
 import type { ThemeSetting, TimeframeId } from '../../shared/model';
 import { isTimeframeId } from '../../shared/timeframes';
-import { parseRotate, type Density, type RotateSeconds } from './route';
+import { parseRotate, type Density, type Fit, type Lists, type RotateSeconds } from './route';
 
 const PREFIX = 'ddw.';
 
@@ -62,6 +62,8 @@ export interface BoardPrefs {
   variables?: Record<string, string[]>;
   rotate?: RotateSeconds;
   density?: Density;
+  fit?: Fit;
+  lists?: Lists;
 }
 
 export function loadBoardPrefs(id: string): BoardPrefs {
@@ -74,6 +76,8 @@ export function loadBoardPrefs(id: string): BoardPrefs {
   const rotate = parseRotate(raw.rotate === undefined ? undefined : String(raw.rotate));
   if (rotate !== undefined) prefs.rotate = rotate;
   if (raw.density === 'compact' || raw.density === 'comfortable') prefs.density = raw.density;
+  if (raw.fit === 'one' || raw.fit === 'auto') prefs.fit = raw.fit;
+  if (raw.lists === 'all' || raw.lists === 'top') prefs.lists = raw.lists;
   if (raw.variables && typeof raw.variables === 'object') {
     const variables: Record<string, string[]> = {};
     for (const [name, values] of Object.entries(raw.variables as Record<string, unknown>)) {

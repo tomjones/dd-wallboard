@@ -15,12 +15,19 @@
  * rows share what is left, up to the stretch cap.
  *
  * Free boards keep their author's arrangement and are scaled to the screen.
+ * One up to twice the screen's height is fitted whole; a taller one is cut
+ * into pages.
+ *
+ * `fit: 'one'` puts a whole board, or each tab of it, on one page whatever its
+ * height. The wall first shrinks its rem until an ordered board fits
+ * (`onePageScale`), so type and widgets get smaller together; a board that
+ * still does not fit at the smallest rem is squeezed.
  *
  * A tabbed board is laid out one tab at a time; every page says which tab it
  * belongs to.
  */
 import type { Board, BoardWidget, GroupWidget } from '../../shared/model';
-import type { Density } from '../lib/route';
+import type { Density, Fit } from '../lib/route';
 import { labelText } from '../widgets/other/noteLabel';
 import { estimable, noteHeight } from './noteHeight';
 
@@ -104,12 +111,18 @@ export interface WallLayout {
   pages: Page[];
 }
 
-export function layoutBoard(board: Board, size: Size, metrics: LayoutMetrics): WallLayout {
+export function layoutBoard(
+  board: Board,
+  size: Size,
+  metrics: LayoutMetrics,
+  fit: Fit = 'auto',
+): WallLayout {
   if (size.width <= 0 || size.height <= 0 || board.widgets.length === 0) return { pages: [] };
   const layoutOne = (b: Board) =>
-    (b.layout === 'free' ? layoutFree(b, size, metrics) : layoutOrdered(b, size, metrics)).map(
-      finishPage,
-    );
+    (b.layout === 'free'
+      ? layoutFree(b, size, metrics, fit)
+      : layoutOrdered(b, size, metrics, fit)
+    ).map(finishPage);
   const tabs = board.tabs ?? [];
   if (tabs.length === 0) return { pages: layoutOne(board) };
   const known = new Set(tabs.map((t) => t.id));
@@ -121,6 +134,78 @@ export function layoutBoard(board: Board, size: Size, metrics: LayoutMetrics): W
     return layoutOne({ ...board, widgets, rows }).map((page) => ({ ...page, tab: index }));
   });
   return { pages };
+}
+
+/**
+ * The scale for a wall held to one page: the largest in [least, most] at which
+ * `fits` holds, found by bisection, or `least` when none does. `fits` is
+ * expected to hold more easily as the scale gets smaller.
+ */
+export function onePageScale(
+  most: number,
+  least: number,
+  fits: (scale: number) => boolean,
+): number {
+  if (fits(most)) return most;
+  if (least >= most || !fits(least)) return Math.min(least, most);
+  let lo = least;
+  let hi = most;
+  for (let i = 0; i < 12; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) lo = mid;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/** Whether a layout shows each tab (or a board without tabs) on at most one page. */
+export function onePagePerTab(layout: WallLayout, tab?: number): boolean {
+  const counts = new Map<number, number>();
+  for (const page of layout.pages) {
+    if (tab !== undefined && page.tab !== tab) continue;
+    const key = page.tab ?? -1;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts.values()].every((count) => count <= 1);
+}
+
+/**
+ * Where a row of groups breaks when it is wider than `limit`: the indexes of
+ * the groups that start a new row. The rows are the fewest that fit, and as
+ * even in width as the groups allow. `between` is the space a separator takes
+ * between two groups on one row.
+ */
+export function balancedBreaks(widths: number[], between: number, limit: number): number[] {
+  const rows = (cap: number): number[] => {
+    const starts: number[] = [];
+    let used = 0;
+    widths.forEach((w, i) => {
+      const next = used === 0 ? w : used + between + w;
+      if (used > 0 && next > cap) {
+        starts.push(i);
+        used = w;
+      } else {
+        used = next;
+      }
+    });
+    return starts;
+  };
+  const fewest = rows(limit);
+  if (fewest.length === 0) return fewest;
+  let lo = Math.max(...widths);
+  let hi = Math.max(limit, lo);
+  let best = fewest;
+  for (let i = 0; i < 24 && hi - lo > 0.5; i++) {
+    const mid = (lo + hi) / 2;
+    const tried = rows(mid);
+    if (tried.length <= fewest.length) {
+      best = tried;
+      hi = mid;
+    } else {
+      lo = mid;
+    }
+  }
+  return best;
 }
 
 /** A note that reads as a section heading: it belongs with the rows below it. */
@@ -186,7 +271,9 @@ export function layoutOrdered(
   board: Board,
   size: Size,
   m: LayoutMetrics,
+  fit: Fit = 'auto',
 ): { frames: Frame[]; width: number; height: number }[] {
+  const one = fit === 'one';
   const columns = board.columns > 0 ? board.columns : 12;
   const bottomOf = (w: BoardWidget) => w.rect.y + Math.max(1, w.rect.h);
   const n = Math.max(board.rows, ...board.widgets.map(bottomOf), 1);
@@ -299,16 +386,18 @@ export function layoutOrdered(
     return total;
   };
 
-  const ranges = pageRanges(n, size.height, {
-    innerCut,
-    groupCut,
-    heightOf,
-    rowsIn,
-    placed,
-    groups,
-    bottomOf,
-    minRow: m.minRow,
-  });
+  const ranges: [number, number][] = one
+    ? [[0, n]]
+    : pageRanges(n, size.height, {
+        innerCut,
+        groupCut,
+        heightOf,
+        rowsIn,
+        placed,
+        groups,
+        bottomOf,
+        minRow: m.minRow,
+      });
 
   /**
    * Every track's height on the page [s, e). Stretching rows first share the
@@ -410,6 +499,16 @@ export function layoutOrdered(
           w: p.w,
           h: bottomPx(last) - top[p.top]!,
         });
+      }
+      // Headings and gutters alone can be taller than the screen on a board held
+      // to one page; everything is then squeezed by the same factor.
+      if (one && cursor > size.height) {
+        const squeeze = size.height / cursor;
+        for (const frame of frames) {
+          frame.y *= squeeze;
+          frame.h *= squeeze;
+        }
+        cursor = size.height;
       }
       return { frames, width: size.width, height: cursor };
     })
@@ -541,13 +640,17 @@ function pageRanges(n: number, height: number, rules: CutRules): [number, number
 
 // ---------------------------------------------------------------- free
 
-/** A free board is fitted whole when that costs at most this much of its width-fitted size. */
-const FREE_FIT_TOLERANCE = 0.8;
+/**
+ * A free board is fitted whole when that leaves it at least this much of its
+ * width-fitted size, which is a board up to twice the screen's height.
+ */
+const FREE_FIT_TOLERANCE = 0.5;
 
 export function layoutFree(
   board: Board,
   size: Size,
   m: LayoutMetrics,
+  fit: Fit = 'auto',
 ): { frames: Frame[]; width: number; height: number }[] {
   const widgets = board.widgets;
   const right = Math.max(...widgets.map((w) => w.rect.x + w.rect.w));
@@ -566,7 +669,7 @@ export function layoutFree(
   const clean = (line: number) =>
     !widgets.some((w) => w.rect.y - originY < line && line < w.rect.y - originY + w.rect.h);
   let ranges: [number, number][];
-  if (rows * byWidth <= size.height || byHeight >= FREE_FIT_TOLERANCE * byWidth) {
+  if (fit === 'one' || rows * byWidth <= size.height || byHeight >= FREE_FIT_TOLERANCE * byWidth) {
     ranges = [[0, rows]];
   } else {
     const lines = [...new Set(widgets.map((w) => w.rect.y - originY).concat(rows))]

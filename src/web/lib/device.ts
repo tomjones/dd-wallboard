@@ -129,9 +129,23 @@ export function useViewport(): { width: number; height: number } {
   return size;
 }
 
+/** The smallest rem, in pixels. A wall held to one page may go below it, as far as `ONE_PAGE_MIN_REM`. */
+export const MIN_REM = 12;
+export const ONE_PAGE_MIN_REM = 4;
+
 /** The rem in pixels for a window height and density, matching tokens.css. */
-export function remFor(height: number, density: number): number {
-  return Math.min(48, Math.max(12, (height / 67.5) * density));
+export function remFor(height: number, density: number, least: number = MIN_REM): number {
+  return Math.min(48, Math.max(least, (height / 67.5) * density));
 }
 
 export const DENSITY_SCALE = { comfortable: 1, compact: 0.875 } as const;
+
+/**
+ * The rem the control bar and the key list are drawn at, in pixels. It ignores
+ * density and the one-page shrink, and stays at 15 until the window is taller
+ * than 1350 pixels, so the controls keep one size on a desk monitor and grow
+ * on a large panel.
+ */
+export function uiRemFor(height: number): number {
+  return Math.min(24, Math.max(15, height / 90));
+}

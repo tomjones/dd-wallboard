@@ -16,7 +16,7 @@ describe('routes', () => {
   it('reads a kiosk link with every setting', () => {
     expect(
       parseRoute(
-        '#/board/abc-123?tf=4h&theme=dark&page=2&rotate=30&density=compact&var.env=prod&var.region=us-east,us-west',
+        '#/board/abc-123?tf=4h&theme=dark&page=2&rotate=30&density=compact&fit=one&lists=top&var.env=prod&var.region=us-east,us-west',
       ),
     ).toEqual({
       name: 'board',
@@ -27,13 +27,17 @@ describe('routes', () => {
         page: 2,
         rotate: 30,
         density: 'compact',
+        fit: 'one',
+        lists: 'top',
         variables: { env: ['prod'], region: ['us-east', 'us-west'] },
       },
     });
   });
 
   it('ignores values it does not know', () => {
-    expect(parseRoute('#/board/x?tf=5y&theme=pink&page=0&rotate=7&density=huge')).toEqual({
+    expect(
+      parseRoute('#/board/x?tf=5y&theme=pink&page=0&rotate=7&density=huge&fit=two&lists=some'),
+    ).toEqual({
       name: 'board',
       id: 'x',
       params: { variables: {} },

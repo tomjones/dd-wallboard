@@ -85,8 +85,17 @@ through Electron `safeStorage`.
 
 Datadog's ordered layout is a 12-column grid. `layout.ts` decides how many grid rows fit one screen at a
 readable size, splits a taller tab into evenly filled pages at group boundaries, and stretches each page's
-rows to fill the screen. Free layouts are scaled to fit and cut into pages at lines no widget crosses. The
-functions are pure and take the wall's pixel size, so they are unit-tested without a browser.
+rows to fill the screen. A free layout up to twice the screen's height is scaled to fit whole; a taller
+one is cut into pages at lines no widget crosses. The functions are pure and take the wall's pixel size,
+so they are unit-tested without a browser.
+
+The One page setting (`fit=one`) holds a board, or each tab, to one page. For a grid board the wall
+bisects for the largest rem at which the ordinary layout comes out as one page (`onePageScale`), which
+shrinks type and widgets together; a free board is fitted whole at any height.
+
+Lists read `ListModeContext` (`src/web/charts/rows.ts`). Under `all` their rows shorten to a floor of
+1.125rem and a top list wraps into as many as three columns before a row is left out; under `top` rows
+keep their comfortable height and the last line counts the rest.
 
 One rem is 16 pixels on a 1080p screen and scales with the screen's height, so the wall has the same
 proportions on a 4K panel.

@@ -62,3 +62,15 @@ export {
   stretchWidthPerPx,
 } from './measure';
 export { inkOn, lift, luminance } from './ink';
+export {
+  ListModeContext,
+  useListMode,
+  fitRows,
+  fitColumns,
+  rowType,
+  FLOOR_ROW_REM,
+  FLOOR_TYPE_REM,
+  type ListMode,
+  type RowFit,
+  type ColumnFit,
+} from './rows';

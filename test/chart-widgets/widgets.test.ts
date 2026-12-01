@@ -5,7 +5,7 @@ import { heatGrid } from '../../src/web/widgets/charts/Heatmap';
 import { OTHER_KEY, shareText, slicesOf } from '../../src/web/widgets/charts/Pie';
 import { cellText, planColumns } from '../../src/web/widgets/charts/Table';
 import { latestValue } from '../../src/web/widgets/charts/Timeseries';
-import { fitRows } from '../../src/web/widgets/charts/Toplist';
+import { fitColumns, fitRows, rowType } from '../../src/web/charts/rows';
 import { valueTone } from '../../src/web/widgets/charts/Value';
 import { chartFixtures } from '../../src/web/widgets/charts/fixtures';
 import { chartWidgets } from '../../src/web/widgets/charts';
@@ -18,6 +18,60 @@ describe('fitRows', () => {
   it('keeps room for "and N more" when rows do not fit', () => {
     expect(fitRows(25, 200, 30, 40, 20)).toEqual({ visible: 6, hidden: 19, rowHeight: 30 });
     expect(fitRows(0, 200, 30, 40, 20).visible).toBe(0);
+  });
+  it('shortens rows as far as the floor before it leaves any out', () => {
+    // 10 rows in 200 need 20 each, which is above the floor of 15.
+    expect(fitRows(10, 200, 30, 40, 20, 15)).toEqual({ visible: 10, hidden: 0, rowHeight: 20 });
+    // 25 rows would need 8 each; at the floor 12 fit above the "more" line.
+    expect(fitRows(25, 200, 30, 40, 20, 15)).toEqual({ visible: 12, hidden: 13, rowHeight: 15 });
+  });
+});
+
+describe('fitColumns', () => {
+  const rules = {
+    minRow: 32,
+    maxRow: 48,
+    tightRow: 22,
+    floorRow: 18,
+    minColumn: 190,
+    gap: 28,
+    maxColumns: 3,
+    moreHeight: 24,
+  };
+  it('keeps one column while the rows stay readable', () => {
+    expect(fitColumns(4, 430, 200, rules)).toMatchObject({ columns: 1, rowHeight: 48, hidden: 0 });
+    expect(fitColumns(5, 430, 115, rules)).toMatchObject({ columns: 1, rowHeight: 23, hidden: 0 });
+  });
+  it('wraps into a second column before the rows get too short', () => {
+    // One column would give 8 rows 13 each; two columns give 4 rows 26 each.
+    expect(fitColumns(8, 430, 104, rules)).toEqual({
+      visible: 8,
+      hidden: 0,
+      rowHeight: 26,
+      columns: 2,
+      perColumn: 4,
+    });
+  });
+  it('adds no column a narrow tile has no room for', () => {
+    expect(fitColumns(5, 200, 100, rules)).toMatchObject({ columns: 1, rowHeight: 20, hidden: 0 });
+  });
+  it('leaves rows out only when the most columns at the floor cannot hold them', () => {
+    // Two columns of floor rows: (100 - 24) / 18 is 4 rows each.
+    expect(fitColumns(30, 430, 100, rules)).toEqual({
+      visible: 8,
+      hidden: 22,
+      rowHeight: 18,
+      columns: 2,
+      perColumn: 4,
+    });
+  });
+});
+
+describe('rowType', () => {
+  it('sets a short row in smaller type, down to 0.75rem', () => {
+    expect(rowType(32, 14, 16)).toBe(14);
+    expect(rowType(23, 14, 16)).toBeCloseTo(12.88);
+    expect(rowType(18, 14, 16)).toBe(12);
   });
 });
 

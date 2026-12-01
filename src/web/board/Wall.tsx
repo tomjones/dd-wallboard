@@ -10,7 +10,10 @@ import type { Theme } from '../theme/colors';
 import { ApiFailure, describeFailure, getBoard } from '../lib/api';
 import {
   DENSITY_SCALE,
+  MIN_REM,
+  ONE_PAGE_MIN_REM,
   remFor,
+  uiRemFor,
   useBurnInShift,
   useFullScreen,
   useKeepAwake,
@@ -21,14 +24,17 @@ import {
   formatRoute,
   type BoardParams,
   type Density,
+  type Fit,
+  type Lists,
   type RotateSeconds,
 } from '../lib/route';
 import { forgetShown, loadBoardPrefs, rememberShown, saveBoardPrefs } from '../lib/storage';
 import { nextTheme } from '../lib/theme';
 import { FigureSizes } from '../charts/harmony';
+import { ListModeContext } from '../charts/rows';
 import { Controls, KeyList } from './Controls';
 import { GroupHeading, WidgetFrame } from './Frame';
-import { layoutBoard, metricsFor, type Page } from './layout';
+import { layoutBoard, metricsFor, onePagePerTab, onePageScale, type Page } from './layout';
 import { useBoardData, type WidgetState } from './useBoardData';
 import { usePaging } from './usePaging';
 
@@ -213,6 +219,8 @@ function WallBoard({
     params.rotate ?? saved.rotate ?? DEFAULT_ROTATE,
   );
   const [density, setDensity] = useState<Density>(params.density ?? saved.density ?? 'comfortable');
+  const [fit, setFit] = useState<Fit>(params.fit ?? saved.fit ?? 'auto');
+  const [lists, setLists] = useState<Lists>(params.lists ?? saved.lists ?? 'all');
 
   // Remember the choices, and keep the address in step so a reload or a copied link shows the same wall.
   useEffect(() => {
@@ -222,6 +230,8 @@ function WallBoard({
       variables: values,
       rotate,
       density,
+      fit,
+      lists,
     });
     const url = formatRoute({
       name: 'board',
@@ -232,39 +242,78 @@ function WallBoard({
         tab: tab === 0 ? undefined : tabParam,
         rotate: rotate === DEFAULT_ROTATE ? undefined : rotate,
         density: density === 'comfortable' ? undefined : density,
+        fit: fit === 'auto' ? undefined : fit,
+        lists: lists === 'all' ? undefined : lists,
         variables: values,
         page: undefined,
       },
     });
     if (location.hash !== url) history.replaceState(history.state, '', url);
-  }, [board.id, timeframe, timeframeChosen, tab, tabParam, values, rotate, density, params]);
+  }, [
+    board.id,
+    timeframe,
+    timeframeChosen,
+    tab,
+    tabParam,
+    values,
+    rotate,
+    density,
+    fit,
+    lists,
+    params,
+  ]);
 
-  // Density scales the rem, which every size on the wall follows.
+  const viewport = useViewport();
+  // The wall's sizes for a rem scale: the margin, the header band, and the room left for a page.
+  const frameAt = useCallback(
+    (scale: number) => {
+      const rem = remFor(viewport.height, scale, fit === 'one' ? ONE_PAGE_MIN_REM : MIN_REM);
+      const margin = 2.25 * rem;
+      const headerHeight = 2.5 * rem;
+      const headerGap = 1.5 * rem;
+      return {
+        rem,
+        margin,
+        headerHeight,
+        headerGap,
+        metrics: metricsFor(rem, density),
+        area: {
+          width: Math.max(0, viewport.width - 2 * margin),
+          height: Math.max(0, viewport.height - 2 * margin - headerHeight - headerGap),
+        },
+      };
+    },
+    [viewport.width, viewport.height, density, fit],
+  );
+  // Density scales the rem. A grid dashboard held to one page shrinks the rem
+  // further, until each tab that is showing fits.
+  const scale = useMemo(() => {
+    const most = DENSITY_SCALE[density];
+    if (fit !== 'one' || board.layout === 'free' || viewport.height <= 0) return most;
+    const least = (ONE_PAGE_MIN_REM * 67.5) / viewport.height;
+    const only = tabs.length > 0 && tab !== 'all' ? tab : undefined;
+    return onePageScale(most, least, (s) => {
+      const at = frameAt(s);
+      return onePagePerTab(layoutBoard(board, at.area, at.metrics), only);
+    });
+  }, [board, density, fit, tab, tabs.length, viewport.height, frameAt]);
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('--density', String(DENSITY_SCALE[density]));
+    root.style.setProperty('--density', String(scale));
+    if (fit === 'one') root.style.setProperty('--rem-min', `${ONE_PAGE_MIN_REM}px`);
     window.dispatchEvent(new Event('resize'));
     return () => {
       root.style.removeProperty('--density');
+      root.style.removeProperty('--rem-min');
       window.dispatchEvent(new Event('resize'));
     };
-  }, [density]);
+  }, [scale, fit]);
 
-  const viewport = useViewport();
-  const rem = remFor(viewport.height, DENSITY_SCALE[density]);
-  const metrics = useMemo(() => metricsFor(rem, density), [rem, density]);
-  // The wall's margin, the header band, and the bottom margin that holds the page line.
-  const margin = 2.25 * rem;
-  const headerHeight = 2.5 * rem;
-  const headerGap = 1.5 * rem;
-  const area = {
-    width: Math.max(0, viewport.width - 2 * margin),
-    height: Math.max(0, viewport.height - 2 * margin - headerHeight - headerGap),
-  };
-  const layout = useMemo(
-    () => layoutBoard(board, area, metrics),
-    [board, area.width, area.height, metrics],
-  ); // eslint-disable-line react-hooks/exhaustive-deps
+  const { rem, margin, headerHeight, headerGap, metrics, area } = useMemo(
+    () => frameAt(scale),
+    [frameAt, scale],
+  );
+  const layout = useMemo(() => layoutBoard(board, area, metrics, fit), [board, area, metrics, fit]);
   // A tabbed board shows one tab's pages, or every tab's in turn.
   const pages = useMemo(
     () =>
@@ -357,6 +406,8 @@ function WallBoard({
       fullScreen.toggle();
     } else if (key === 't' || key === 'T') {
       changeTheme(nextTheme(themeSetting));
+    } else if (key === 'p' || key === 'P') {
+      setFit(fit === 'one' ? 'auto' : 'one');
     } else if (/^[1-8]$/.test(key)) {
       setTimeframe(TIMEFRAMES[Number(key) - 1]!.id);
     } else if (key === 'ArrowRight' && !inMenu) {
@@ -397,11 +448,16 @@ function WallBoard({
     .map((v) => ({ v, chosen: values[v.name] }))
     .filter(({ v, chosen }) => chosen && !sameValues(chosen, v.defaults));
 
+  // The controls keep their own size whatever the wall's rem is.
+  const uiRem = uiRemFor(viewport.height);
+  const uiZoom = rem > 0 ? uiRem / rem : 1;
   const style = {
     '--wb-margin': `${margin}px`,
     '--wb-header': `${headerHeight}px`,
     '--wb-header-gap': `${headerGap}px`,
     '--wb-dwell': `${rotate}s`,
+    '--ui-zoom': uiZoom,
+    '--ui-bottom': `${1.5 * uiRem}px`,
     transform: `translate(${shift[0]}px, ${shift[1]}px)`,
   } as CSSProperties;
 
@@ -466,9 +522,11 @@ function WallBoard({
       </header>
 
       <main className="wb-stage" aria-label={board.title}>
-        {pages.length === 0 && <p className="wb-empty">{emptyText}</p>}
-        {leaving && leaving.key !== pageKey ? renderPage(leaving.page, leaving.key, 'out') : null}
-        {current && renderPage(current, pageKey, 'in')}
+        <ListModeContext.Provider value={lists}>
+          {pages.length === 0 && <p className="wb-empty">{emptyText}</p>}
+          {leaving && leaving.key !== pageKey ? renderPage(leaving.page, leaving.key, 'out') : null}
+          {current && renderPage(current, pageKey, 'in')}
+        </ListModeContext.Provider>
       </main>
 
       {pages.length > 1 && (
@@ -520,12 +578,18 @@ function WallBoard({
         }}
         density={density}
         onDensity={setDensity}
+        fit={fit}
+        onFit={setFit}
+        lists={lists}
+        onLists={setLists}
         fullScreen={fullScreen}
         onBack={onBack}
         onKeys={() => setShowKeys(true)}
         onHold={(hold) => {
           holdRef.current = hold;
         }}
+        zoom={uiZoom}
+        room={Math.max(0, viewport.width - 3 * uiRem)}
       />
       {showKeys && <KeyList tabs={tabs.length > 1} onClose={() => setShowKeys(false)} />}
     </div>

@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -15,8 +16,16 @@ import type {
 } from '../../shared/model';
 import { presetFor, TIMEFRAMES } from '../../shared/timeframes';
 import { Icon } from '../app/Icon';
+import { useFontsVersion } from '../charts/measure';
 import { desktop } from '../lib/device';
-import { ROTATE_CHOICES, type Density, type RotateSeconds } from '../lib/route';
+import {
+  ROTATE_CHOICES,
+  type Density,
+  type Fit,
+  type Lists,
+  type RotateSeconds,
+} from '../lib/route';
+import { balancedBreaks } from './layout';
 
 // ---------------------------------------------------------------- pieces
 
@@ -286,15 +295,87 @@ export interface ControlsProps {
   onRotate(seconds: RotateSeconds): void;
   density: Density;
   onDensity(density: Density): void;
+  fit: Fit;
+  onFit(fit: Fit): void;
+  lists: Lists;
+  onLists(lists: Lists): void;
   fullScreen: { on: boolean; available: boolean; toggle(): void };
   onBack(): void;
   onKeys(): void;
   /** Keeps the bar up while a menu is open. */
   onHold(hold: boolean): void;
+  /** How much the bar is scaled from the wall's rem to its own size. */
+  zoom: number;
+  /** The width the bar may take on the screen, in pixels. */
+  room: number;
+}
+
+/**
+ * Keeps the bar on one row while it fits in `room`. A wider bar breaks into
+ * the fewest rows, of even width, at the rules between its groups.
+ */
+function useBarRows(zoom: number, room: number) {
+  const ref = useRef<HTMLDivElement>(null);
+  const fonts = useFontsVersion();
+  // No dependency list: the bar's content changes with the dashboard, the tab and the page count.
+  useLayoutEffect(() => {
+    const bar = ref.current;
+    if (!bar || zoom <= 0) return;
+    const kids = Array.from(bar.children) as HTMLElement[];
+    for (const kid of kids) kid.removeAttribute('data-break');
+    bar.style.width = '';
+    const style = getComputedStyle(bar);
+    const gap = parseFloat(style.columnGap) || 0;
+    const pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    const limit = room / zoom;
+    bar.style.maxWidth = `${limit}px`;
+
+    const groups: { width: number; rule?: HTMLElement }[] = [];
+    let current: { width: number; rule?: HTMLElement } | undefined;
+    let ruleWidth = 0;
+    for (const kid of kids) {
+      if (kid.classList.contains('wb-controls__rule')) {
+        const cs = getComputedStyle(kid);
+        ruleWidth =
+          kid.offsetWidth + (parseFloat(cs.marginLeft) || 0) + (parseFloat(cs.marginRight) || 0);
+        current = { width: 0, rule: kid };
+        groups.push(current);
+        continue;
+      }
+      if (!current) {
+        current = { width: 0 };
+        groups.push(current);
+      }
+      current.width += kid.getBoundingClientRect().width / zoom + (current.width > 0 ? gap : 0);
+    }
+    const filled = groups.filter((g) => g.width > 0);
+    const widths = filled.map((g) => g.width);
+    const between = ruleWidth + 2 * gap;
+    const starts = balancedBreaks(widths, between, limit - pad - 1);
+    if (starts.length === 0) return;
+    let widest = 0;
+    [...starts, widths.length].reduce((from, to) => {
+      const row = widths.slice(from, to);
+      widest = Math.max(widest, row.reduce((a, b) => a + b, 0) + (row.length - 1) * between);
+      return to;
+    }, 0);
+    for (const index of starts) filled[index]!.rule?.setAttribute('data-break', '');
+    bar.style.width = `${Math.min(limit, Math.ceil(widest + pad) + 2)}px`;
+  });
+  void fonts;
+  return ref;
 }
 
 export function Controls(props: ControlsProps) {
   const bridge = desktop();
+  const barRef = useBarRows(props.zoom, props.room);
+  // A button that was clicked keeps the focus. When the bar hides, the focus
+  // leaves it, so the space bar pauses the wall and does not press a hidden button.
+  useEffect(() => {
+    if (props.visible) return;
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && barRef.current?.contains(focused)) focused.blur();
+  }, [props.visible, barRef]);
   const [autoStart, setAutoStart] = useState<boolean>();
   useEffect(() => {
     if (!bridge) return;
@@ -325,14 +406,11 @@ export function Controls(props: ControlsProps) {
   ];
   return (
     <div
+      ref={barRef}
       className="wb-controls"
       data-visible={props.visible || undefined}
       role="toolbar"
       aria-label="Wall controls"
-      onFocus={() => props.onHold(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node)) props.onHold(false);
-      }}
     >
       <button type="button" className="wb-btn" onClick={props.onBack} title="Dashboards (Escape)">
         <Icon name="grid" />
@@ -482,6 +560,24 @@ export function Controls(props: ControlsProps) {
           { value: 'compact', label: 'Compact', title: 'More on one page' },
         ]}
       />
+      <Segmented
+        label="Pages"
+        value={props.fit}
+        onChange={props.onFit}
+        options={[
+          { value: 'auto', label: 'Auto', title: 'Split a tall dashboard into pages' },
+          { value: 'one', label: 'One page', title: 'Fit the whole dashboard on one page' },
+        ]}
+      />
+      <Segmented
+        label="Lists"
+        value={props.lists}
+        onChange={props.onLists}
+        options={[
+          { value: 'all', label: 'All rows', title: 'Shorten list rows until every row shows' },
+          { value: 'top', label: 'Top rows', title: 'Keep list rows tall and leave out the rest' },
+        ]}
+      />
 
       <span className="wb-controls__rule" aria-hidden="true" />
       {bridge && autoStart !== undefined && (
@@ -532,6 +628,7 @@ const KEYS: [string, string][] = [
   ['Left, right', 'Previous and next page'],
   ['Up, down', 'Previous and next tab'],
   ['Space', 'Pause or resume turning pages'],
+  ['P', 'Fit on one page, or split into pages'],
   ['Escape', 'Back to the dashboards'],
   ['?', 'This list'],
 ];

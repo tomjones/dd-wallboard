@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Board, BoardWidget, GroupWidget } from '../../src/shared/model';
 import {
+  balancedBreaks,
   layoutBoard,
   metricsFor,
+  onePagePerTab,
+  onePageScale,
   solveRow,
   type HeadingFrame,
   type LayoutMetrics,
@@ -383,6 +386,129 @@ describe('free layout', () => {
     const [bFrame, cFrame] = widgetsOf(pages[1]!);
     expect(bFrame).toMatchObject({ x: 0, y: 0, w: 500, h: 400 });
     expect(cFrame!.y).toBe(100);
+  });
+});
+
+describe('one page', () => {
+  it('holds an ordered board that would take several pages to one', () => {
+    const b = board([
+      group('tall', 0, 6, [
+        value('a', 0, 0, 12, 2),
+        value('b', 0, 2, 6, 2),
+        value('c', 6, 2, 6, 2),
+        value('d', 0, 4, 12, 2),
+      ]),
+    ]);
+    expect(layoutBoard(b, { width: 1200, height: 200 }, M).pages.length).toBeGreaterThan(1);
+    const { pages } = layoutBoard(b, { width: 1200, height: 200 }, M, 'one');
+    expect(pages).toHaveLength(1);
+    expect(pages[0]!.dataIds).toEqual(['a', 'b', 'c', 'd']);
+    expect(pages[0]!.height).toBeLessThanOrEqual(200 + 1e-6);
+    for (const f of pages[0]!.frames) {
+      expect(f.y).toBeGreaterThanOrEqual(0);
+      expect(f.y + f.h).toBeLessThanOrEqual(200 + 1e-6);
+    }
+    // Rows keep their order down the page.
+    const y = Object.fromEntries(widgetsOf(pages[0]!).map((f) => [f.key, f.y]));
+    expect(y.a).toBeLessThan(y.b!);
+    expect(y.b).toBe(y.c);
+    expect(y.b).toBeLessThan(y.d!);
+  });
+
+  it('gives each tab of a tabbed board one page', () => {
+    const b = board(
+      [
+        { ...value('a', 0, 0, 12, 6), tabId: 'one' },
+        { ...value('b', 0, 6, 12, 6), tabId: 'one' },
+        { ...value('c', 0, 0, 12, 6), tabId: 'two' },
+      ],
+      {
+        tabs: [
+          { id: 'one', name: 'One' },
+          { id: 'two', name: 'Two' },
+        ],
+      },
+    );
+    expect(layoutBoard(b, { width: 1200, height: 200 }, M).pages.length).toBeGreaterThan(2);
+    const { pages } = layoutBoard(b, { width: 1200, height: 200 }, M, 'one');
+    expect(pages.map((p) => [p.tab, p.dataIds])).toEqual([
+      [0, ['a', 'b']],
+      [1, ['c']],
+    ]);
+  });
+
+  it('fits a free board of any height whole', () => {
+    const b = board([value('a', 0, 0, 100, 30), value('b', 0, 30, 100, 110)], {
+      layout: 'free',
+      columns: 100,
+      rows: 140,
+    });
+    expect(layoutBoard(b, { width: 1000, height: 600 }, M).pages).toHaveLength(2);
+    const { pages } = layoutBoard(b, { width: 1000, height: 600 }, M, 'one');
+    expect(pages).toHaveLength(1);
+    const [a, bb] = widgetsOf(pages[0]!);
+    expect(a!.y).toBe(0);
+    expect(bb!.y + bb!.h).toBeCloseTo(600);
+  });
+});
+
+describe('onePageScale', () => {
+  it('keeps the largest scale when the board already fits', () => {
+    expect(onePageScale(1, 0.25, () => true)).toBe(1);
+  });
+  it('finds the largest scale that fits', () => {
+    expect(onePageScale(1, 0.25, (s) => s <= 0.6)).toBeCloseTo(0.6, 2);
+  });
+  it('stops at the smallest scale when nothing fits', () => {
+    expect(onePageScale(1, 0.25, () => false)).toBe(0.25);
+  });
+  it('shrinks the rem until a tall ordered board is one page', () => {
+    const b = board([value('a', 0, 0, 12, 4), value('b', 0, 4, 12, 4), value('c', 0, 8, 12, 4)]);
+    const size = { width: 1200, height: 300 };
+    const at = (s: number) => layoutBoard(b, size, metricsFor(16 * s));
+    expect(at(1).pages.length).toBeGreaterThan(1);
+    const scale = onePageScale(1, 0.25, (s) => onePagePerTab(at(s)));
+    expect(scale).toBeLessThan(1);
+    expect(at(scale).pages).toHaveLength(1);
+  });
+});
+
+describe('balancedBreaks', () => {
+  it('keeps one row when the groups fit', () => {
+    expect(balancedBreaks([100, 200, 300], 10, 620)).toEqual([]);
+  });
+  it('breaks into the fewest rows, as even as the groups allow', () => {
+    // 100 + 300 + 250 + 350 with three separators is 1030. Filling the first
+    // row to 700 would leave 350 alone; 410 and 610 is the even split.
+    expect(balancedBreaks([100, 300, 250, 350], 10, 700)).toEqual([2]);
+  });
+  it('uses a third row only when two cannot hold the groups', () => {
+    expect(balancedBreaks([300, 300, 300, 300, 300], 10, 620)).toEqual([2, 4]);
+  });
+  it('gives a group wider than the limit a row of its own', () => {
+    expect(balancedBreaks([100, 900, 100], 10, 500)).toEqual([1, 2]);
+  });
+});
+
+describe('onePagePerTab', () => {
+  const page = (tab?: number) => ({ frames: [], width: 0, height: 0, dataIds: [], tab });
+  it('counts pages tab by tab, or for the one tab asked about', () => {
+    expect(onePagePerTab({ pages: [page(), page()] })).toBe(false);
+    expect(onePagePerTab({ pages: [page(0), page(1)] })).toBe(true);
+    expect(onePagePerTab({ pages: [page(0), page(1), page(1)] })).toBe(false);
+    expect(onePagePerTab({ pages: [page(0), page(1), page(1)] }, 0)).toBe(true);
+  });
+});
+
+describe('free layout in a short window', () => {
+  it('keeps a board up to twice the height of the screen whole', () => {
+    // A 16:9 board in a window with browser bars: 9.1 px per unit by height, 11.5 by width.
+    const b = board([value('a', 0, 0, 162, 10), value('b', 0, 15, 162, 75)], {
+      layout: 'free',
+      columns: 162,
+      rows: 90,
+    });
+    expect(layoutBoard(b, { width: 1858, height: 819 }, M).pages).toHaveLength(1);
   });
 });
 

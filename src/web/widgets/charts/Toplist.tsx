@@ -1,38 +1,20 @@
 import { formatValue } from '../../../shared/format';
 import type { RankedRow } from '../../../shared/model';
-import { Empty, singleColor, textWidth, useRem, valueText } from '../../charts';
+import {
+  Empty,
+  fitColumns,
+  fitRows,
+  FLOOR_ROW_REM,
+  rowType,
+  singleColor,
+  textWidth,
+  useListMode,
+  useRem,
+  valueText,
+  type ColumnFit,
+} from '../../charts';
 import { statusColor } from '../../theme/colors';
 import type { WidgetProps } from '../types';
-
-export interface RowFit {
-  visible: number;
-  hidden: number;
-  rowHeight: number;
-}
-
-/**
- * How many rows fit, and how tall each is: rows share the height between a
- * comfortable minimum and a maximum; when they do not all fit, the last line
- * says how many more there are.
- */
-export function fitRows(
-  count: number,
-  height: number,
-  minRow: number,
-  maxRow: number,
-  moreHeight: number,
-): RowFit {
-  if (count <= 0) return { visible: 0, hidden: 0, rowHeight: minRow };
-  if (count * minRow <= height) {
-    return { visible: count, hidden: 0, rowHeight: Math.min(maxRow, height / count) };
-  }
-  const visible = Math.max(1, Math.floor((height - moreHeight) / minRow));
-  return {
-    visible: Math.min(visible, count),
-    hidden: Math.max(0, count - visible),
-    rowHeight: minRow,
-  };
-}
 
 /**
  * Ranked horizontal bars: label left, value right in tabular figures, a thin
@@ -57,11 +39,38 @@ export function ToplistBody({
   }
   // Wide tiles put label, bar and value on one line; others stack the bar under
   // the label, unless one line per row is what lets every row fit.
+  const mode = useListMode();
   const moreHeight = 1.5 * rem;
+  const gap = 1.75 * rem;
   const stacked = fitRows(rows.length, height, 2.625 * rem, 4 * rem, moreHeight);
-  const inline = width >= 34 * rem || (stacked.hidden > 0 && width >= 16 * rem);
-  const fit = inline ? fitRows(rows.length, height, 2 * rem, 3 * rem, moreHeight) : stacked;
+  const one = (f: { visible: number; hidden: number; rowHeight: number }): ColumnFit => ({
+    ...f,
+    columns: 1,
+    perColumn: f.visible,
+  });
+  let inline: boolean;
+  let fit: ColumnFit;
+  if (mode === 'top') {
+    inline = width >= 34 * rem || (stacked.hidden > 0 && width >= 16 * rem);
+    fit = one(inline ? fitRows(rows.length, height, 2 * rem, 3 * rem, moreHeight) : stacked);
+  } else {
+    // Every row shows: the rows get shorter, then wrap into columns.
+    inline = width >= 34 * rem || stacked.hidden > 0;
+    fit = inline
+      ? fitColumns(rows.length, width, height, {
+          minRow: 2 * rem,
+          maxRow: 3 * rem,
+          tightRow: 1.375 * rem,
+          floorRow: FLOOR_ROW_REM * rem,
+          minColumn: 12 * rem,
+          gap,
+          maxColumns: 3,
+          moreHeight,
+        })
+      : one(stacked);
+  }
   const shown = rows.slice(0, fit.visible);
+  const columnWidth = (width - (fit.columns - 1) * gap) / fit.columns;
 
   let lo = 0;
   let hi = 0;
@@ -79,7 +88,7 @@ export function ToplistBody({
     return singleColor(theme, widget.spec.palette, row.label);
   };
 
-  const fontPx = (big ? 1 : 0.875) * rem;
+  const fontPx = inline ? rowType(fit.rowHeight, 0.875 * rem, rem) : (big ? 1 : 0.875) * rem;
   const valueWidth = Math.ceil(
     shown.reduce(
       (w, r) => Math.max(w, textWidth(valueText(r.value, data.unit), fontPx, 500, true)),
@@ -89,14 +98,36 @@ export function ToplistBody({
   const labelWidth = Math.ceil(
     shown.reduce((w, r) => Math.max(w, textWidth(r.label, fontPx)), 0) + 2,
   );
-  const columns = inline
-    ? `minmax(0, ${Math.min(labelWidth, Math.round(width * (width >= 34 * rem ? 0.3 : 0.4)))}px) minmax(0, 1fr) ${valueWidth}px`
-    : `minmax(0, 1fr) auto`;
+  // The label takes what it needs up to a share of the column. A column that
+  // would leave under 3rem for the bar keeps the label and the value.
+  const share = mode === 'all' ? 0.5 : columnWidth >= 34 * rem ? 0.3 : 0.4;
+  const labelColumn = Math.min(labelWidth, Math.round(columnWidth * share));
+  const bare = inline && columnWidth - labelColumn - valueWidth - 2 * rem < 3 * rem;
+  const columns = bare
+    ? `minmax(0, 1fr) ${valueWidth}px`
+    : inline
+      ? `minmax(0, ${labelColumn}px) minmax(0, 1fr) ${valueWidth}px`
+      : `minmax(0, 1fr) auto`;
+  const wrapped = fit.columns > 1;
 
   return (
     <div
-      className={`chart cw-toplist${inline ? ' cw-toplist--inline' : ''}${onFill ? ' chart--on-fill' : ''}`}
-      style={{ width, height, fontSize: big ? 'var(--fs-title)' : undefined }}
+      className={`chart cw-toplist${inline ? ' cw-toplist--inline' : ''}${bare ? ' cw-toplist--bare' : ''}${onFill ? ' chart--on-fill' : ''}`}
+      style={{
+        width,
+        height,
+        fontSize: inline ? fontPx : big ? 'var(--fs-title)' : undefined,
+        ...(wrapped
+          ? {
+              display: 'grid',
+              gridAutoFlow: 'column',
+              gridTemplateColumns: `repeat(${fit.columns}, minmax(0, 1fr))`,
+              gridTemplateRows: `repeat(${fit.perColumn}, ${fit.rowHeight}px)`,
+              columnGap: gap,
+              alignContent: 'start',
+            }
+          : {}),
+      }}
     >
       {shown.map((row) => {
         const value = valueText(row.value, data.unit);
@@ -132,7 +163,13 @@ export function ToplistBody({
         );
       })}
       {fit.hidden > 0 && (
-        <div className="cw-more" style={{ height: moreHeight }}>
+        <div
+          className="cw-more"
+          style={{
+            height: moreHeight,
+            ...(wrapped ? { gridRow: fit.perColumn + 1, gridColumn: '1 / -1' } : {}),
+          }}
+        >
           and {fit.hidden} more
         </div>
       )}

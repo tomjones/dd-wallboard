@@ -1,8 +1,16 @@
 import { formatValue, NO_VALUE } from '../../../shared/format';
 import type { TableCell, TableColumn } from '../../../shared/model';
-import { Empty, minusSign, textWidth, useRem } from '../../charts';
+import {
+  Empty,
+  fitRows,
+  FLOOR_ROW_REM,
+  minusSign,
+  rowType,
+  textWidth,
+  useListMode,
+  useRem,
+} from '../../charts';
 import type { WidgetProps } from '../types';
-import { fitRows } from './Toplist';
 
 export function cellText(cell: TableCell | undefined, column: TableColumn): string {
   if (!cell || cell.value === null || cell.value === '') return NO_VALUE;
@@ -76,6 +84,7 @@ export function planColumns(
  */
 export function TableBody({ data, width, height, onFill }: WidgetProps<'table'>) {
   const rem = useRem();
+  const mode = useListMode();
   if (data.columns.length === 0 || data.rows.length === 0) {
     return (
       <div className="chart" style={{ width, height }}>
@@ -83,11 +92,18 @@ export function TableBody({ data, width, height, onFill }: WidgetProps<'table'>)
       </div>
     );
   }
-  const fontPx = 0.875 * rem;
   const headerHeight = 2 * rem;
-  const rowHeight = 2.25 * rem;
   const moreHeight = 1.75 * rem;
-  const fit = fitRows(data.rows.length, height - headerHeight, rowHeight, rowHeight, moreHeight);
+  const fit = fitRows(
+    data.rows.length,
+    height - headerHeight,
+    2.25 * rem,
+    2.25 * rem,
+    moreHeight,
+    mode === 'all' ? FLOOR_ROW_REM * rem : undefined,
+  );
+  const rowHeight = fit.rowHeight;
+  const fontPx = rowType(rowHeight, 0.875 * rem, rem);
   const rows = data.rows.slice(0, fit.visible);
 
   const cellPad = 0.5 * rem; // room for a filled cell's padding
@@ -114,7 +130,10 @@ export function TableBody({ data, width, height, onFill }: WidgetProps<'table'>)
   const hiddenColumns = data.columns.length - plan.length;
 
   return (
-    <div className={`chart cw-table${onFill ? ' chart--on-fill' : ''}`} style={{ width, height }}>
+    <div
+      className={`chart cw-table${onFill ? ' chart--on-fill' : ''}`}
+      style={{ width, height, fontSize: fontPx }}
+    >
       <div className="cw-table__row cw-table__head" style={{ ...grid, height: headerHeight }}>
         {plan.map(({ index }) => {
           const c = data.columns[index]!;

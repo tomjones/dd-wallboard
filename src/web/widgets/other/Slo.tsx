@@ -9,6 +9,7 @@ import {
   formatTarget,
   windowLabel,
 } from './sloRules';
+import { fitRows, FLOOR_ROW_REM, rowType, useListMode } from '../../charts/rows';
 import { fitListRows } from './streamLayout';
 import { Empty, fitLine, useFontsReady, useRem } from './util';
 
@@ -117,14 +118,31 @@ function List({
   const showTarget = width >= 26 * rem;
   const showMeter = width >= 19 * rem;
   const headH = height >= 7 * rem ? 1.5 * rem : 0;
-  const rowH = 2.25 * rem;
-  const fit = fitListRows(items.length, height - headH, rowH, 1.5 * rem);
+  const mode = useListMode();
+  const fit =
+    mode === 'all'
+      ? fitRows(
+          items.length,
+          height - headH,
+          2.25 * rem,
+          2.25 * rem,
+          1.5 * rem,
+          FLOOR_ROW_REM * rem,
+        )
+      : {
+          ...fitListRows(items.length, height - headH, 2.25 * rem, 1.5 * rem),
+          rowHeight: 2.25 * rem,
+        };
+  const rowH = fit.rowHeight;
   const cols = ['minmax(0, 1fr)', '4.75rem'];
   if (showTarget) cols.push('4.25rem');
   if (showMeter) cols.push(width >= 34 * rem ? '10rem' : '7.5rem');
   const template = cols.join(' ');
   return (
-    <div className="ow-slolist" style={{ width, height }}>
+    <div
+      className="ow-slolist"
+      style={{ width, height, fontSize: rowType(rowH, 0.875 * rem, rem) }}
+    >
       {headH > 0 && (
         <div
           className="ow-slolist__row ow-slolist__head"

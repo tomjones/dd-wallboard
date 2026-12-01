@@ -1,8 +1,18 @@
 import { formatValue, NO_VALUE } from '../../../shared/format';
 import type { Unit } from '../../../shared/model';
-import { Empty, FitText, minusSign, textWidth, useRem, valueText } from '../../charts';
+import {
+  Empty,
+  fitRows,
+  FitText,
+  FLOOR_ROW_REM,
+  minusSign,
+  rowType,
+  textWidth,
+  useListMode,
+  useRem,
+  valueText,
+} from '../../charts';
 import type { WidgetProps } from '../types';
-import { fitRows } from './Toplist';
 
 export type Direction = 'up' | 'down' | 'flat' | 'none';
 
@@ -115,6 +125,7 @@ function ChangeLine({
  */
 export function ChangeBody({ widget, data, width, height, onFill }: WidgetProps<'change'>) {
   const rem = useRem();
+  const mode = useListMode();
   const spec = widget.spec;
   const rows = data.rows;
   if (rows.length === 0 || rows.every((r) => r.value === null)) {
@@ -195,9 +206,16 @@ export function ChangeBody({ widget, data, width, height, onFill }: WidgetProps<
   }
 
   const captionHeight = caption ? 1.5 * rem : 0;
-  const fit = fitRows(rows.length, height - captionHeight, 2.25 * rem, 3.5 * rem, 1.5 * rem);
+  const fit = fitRows(
+    rows.length,
+    height - captionHeight,
+    2.25 * rem,
+    3.5 * rem,
+    1.5 * rem,
+    mode === 'all' ? FLOOR_ROW_REM * rem : undefined,
+  );
   const shown = rows.slice(0, fit.visible);
-  const fontPx = (fit.rowHeight >= 3 * rem ? 1 : 0.875) * rem;
+  const fontPx = fit.rowHeight >= 3 * rem ? rem : rowType(fit.rowHeight, 0.875 * rem, rem);
   const valueWidth = Math.ceil(
     shown.reduce(
       (w, r) => Math.max(w, textWidth(valueText(r.value, data.unit), fontPx, 600, true)),

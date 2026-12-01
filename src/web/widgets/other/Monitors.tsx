@@ -9,6 +9,7 @@ import {
   totalCount,
   worstFirst,
 } from './monitorRules';
+import { fitRows, FLOOR_ROW_REM, rowType, useListMode } from '../../charts/rows';
 import { fitListRows } from './streamLayout';
 import { Empty, estimateWidth, fitLine, useFontsReady, useRem } from './util';
 
@@ -137,8 +138,12 @@ interface ListProps {
 
 /** Monitor rows, worst first: mark, name, scope and how long in that state. */
 function List({ items, width, height, rem, quietOk }: ListProps) {
-  const rowH = 2 * rem;
-  const fit = fitListRows(items.length, height, rowH, 1.5 * rem);
+  const mode = useListMode();
+  const fit =
+    mode === 'all'
+      ? fitRows(items.length, height, 2 * rem, 2 * rem, 1.5 * rem, FLOOR_ROW_REM * rem)
+      : { ...fitListRows(items.length, height, 2 * rem, 1.5 * rem), rowHeight: 2 * rem };
+  const rowH = fit.rowHeight;
   const shown = items.slice(0, fit.visible);
   const showScope = width >= 22 * rem && items.some((item) => item.scope);
   const now = Date.now();
@@ -146,7 +151,7 @@ function List({ items, width, height, rem, quietOk }: ListProps) {
     ? `0.625rem minmax(0, 1fr) minmax(0, ${width >= 40 * rem ? '0.6fr' : '0.45fr'}) 2.5rem`
     : '0.625rem minmax(0, 1fr) 2.5rem';
   return (
-    <div className="ow-mlist" style={{ width, height }}>
+    <div className="ow-mlist" style={{ width, height, fontSize: rowType(rowH, 0.875 * rem, rem) }}>
       {shown.map((item) => (
         <div
           key={`${item.id}|${item.scope ?? ''}`}

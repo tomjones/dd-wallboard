@@ -5,15 +5,23 @@
  *   #/                    decide: setup, the last board, or the picker
  *   #/connect             setup
  *   #/dashboards          the picker
- *   #/board/<id>?tf=4h&tab=2&theme=dark&page=2&rotate=30&density=compact&var.env=prod
+ *   #/board/<id>?tf=4h&tab=2&theme=dark&page=2&rotate=30&density=compact&fit=one&var.env=prod
  *
  * `tf` is a preset or `default` (the dashboard's own). `tab` is a tab's name
- * (any case), its 1-based position, or `all`.
+ * (any case), its 1-based position, or `all`. `fit=one` holds the dashboard,
+ * or each of its tabs, to one page. `lists=top` keeps list rows tall and
+ * leaves out the ones that do not fit.
  */
 import type { ThemeSetting, TimeframeId } from '../../shared/model';
 import { isTimeframeId } from '../../shared/timeframes';
 
 export type Density = 'comfortable' | 'compact';
+
+/** `auto` splits a tall dashboard into pages; `one` fits it on one page whatever its height. */
+export type Fit = 'auto' | 'one';
+
+/** `all` shortens list rows until every row shows; `top` keeps them tall and drops the rest. */
+export type Lists = 'all' | 'top';
 
 /** Seconds a page stays before the wall turns to the next. 0 is off. */
 export const ROTATE_CHOICES = [15, 30, 60, 0] as const;
@@ -29,6 +37,8 @@ export interface BoardParams {
   page?: number;
   rotate?: RotateSeconds;
   density?: Density;
+  fit?: Fit;
+  lists?: Lists;
   /** Template variable values by name. */
   variables: Record<string, string[]>;
 }
@@ -79,6 +89,10 @@ export function parseRoute(hash: string): Route {
     if (rotate !== undefined) params.rotate = rotate;
     const density = query.get('density');
     if (density === 'compact' || density === 'comfortable') params.density = density;
+    const fit = query.get('fit');
+    if (fit === 'one' || fit === 'auto') params.fit = fit;
+    const lists = query.get('lists');
+    if (lists === 'all' || lists === 'top') params.lists = lists;
     for (const [key, value] of query) {
       if (!key.startsWith('var.') || key.length <= 4) continue;
       const name = key.slice(4);
@@ -110,6 +124,8 @@ export function formatRoute(route: Route): string {
       if (params.page && params.page > 1) query.push(`page=${params.page}`);
       if (params.rotate !== undefined) query.push(`rotate=${params.rotate || 'off'}`);
       if (params.density) query.push(`density=${params.density}`);
+      if (params.fit) query.push(`fit=${params.fit}`);
+      if (params.lists) query.push(`lists=${params.lists}`);
       for (const [name, values] of Object.entries(params.variables)) {
         query.push(`var.${encodeURIComponent(name)}=${values.map(encodeURIComponent).join(',')}`);
       }

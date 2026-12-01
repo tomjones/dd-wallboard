@@ -34,6 +34,14 @@
   column-gap: var(--s-4);
 }
 
+.cw-toplist--bare .cw-toplist__row {
+  grid-template-areas: 'label value';
+}
+
+.cw-toplist--bare .cw-toplist__track {
+  display: none;
+}
+
 .cw-toplist__label {
   grid-area: label;
   min-width: 0;
