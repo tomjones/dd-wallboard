@@ -11,7 +11,7 @@
  * plain CSS and must match that file.
  */
 
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/ibm-plex-sans/wdth.css';
 
 :root {
   /* One rem is 16px on a 1080p screen and grows with the screen's height, so
@@ -19,7 +19,8 @@
   --density: 1;
   font-size: clamp(var(--rem-min, 12px), calc(100vh / 67.5 * var(--density)), 48px);
 
-  --font: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font:
+    'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Type scale. Sizes are for reading from a few meters away. */
   --fs-micro: 0.75rem; /* axis ticks, timestamps */

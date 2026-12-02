@@ -100,7 +100,7 @@ function Counts({ data, hideOk, unit, width, height, rem }: CountsProps) {
   const labelWide = Math.max(
     ...entries.map((entry) => estimateWidth(STATE_LABEL[entry.state], 0.875 * rem)),
   );
-  const labelStretch = ok || labelWide <= labelRoom ? undefined : '72%';
+  const labelStretch = ok || labelWide <= labelRoom ? undefined : '75%';
 
   return (
     <div className="ow-counts" style={{ width, height, columnGap: gap }}>

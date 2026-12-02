@@ -69,6 +69,7 @@ export function CheckBody({ widget, data, width, height, onFill }: WidgetProps<'
   const showFoot = footH > 0 && height >= 4.5 * rem;
   const mainH = height - (showFoot ? footH : 0);
   const mark = Math.max(rem, Math.min(mainH * 0.62, 4 * rem));
+  const gap = Math.max(0.5 * rem, mark * 0.22);
   const label = LABEL[data.state];
   // Worst states first; trailing counts that would overflow the foot are left out.
   const shownCounts: { state: CheckState; text: string }[] = [];
@@ -87,7 +88,7 @@ export function CheckBody({ widget, data, width, height, onFill }: WidgetProps<'
   }
   const fit = fitLine(
     label,
-    Math.max(0, width - mark - 0.75 * rem),
+    Math.max(0, width - mark - gap),
     mainH,
     mark * 0.78,
     0.875 * rem,
@@ -97,10 +98,7 @@ export function CheckBody({ widget, data, width, height, onFill }: WidgetProps<'
 
   return (
     <div className="ow-check" style={{ width, height }}>
-      <div
-        className="ow-check__main"
-        style={{ height: mainH, gap: Math.max(0.5 * rem, mark * 0.22) }}
-      >
+      <div className="ow-check__main" style={{ height: mainH, gap }}>
         <StateMark state={data.state} size={mark} onFill={onFill} />
         <span
           className="ow-check__label"

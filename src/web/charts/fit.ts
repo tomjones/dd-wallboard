@@ -2,8 +2,8 @@
  * Sizing math for figures that fill their box.
  */
 
-/** Font-stretch steps tried, widest first. Archivo goes down to 62%; the wall stops at 70%. */
-export const STRETCH_STEPS = [100, 94, 88, 82, 76, 70] as const;
+/** Font-stretch steps tried, widest first. IBM Plex Sans goes down to 75%. */
+export const STRETCH_STEPS = [100, 94, 88, 82, 75] as const;
 
 export interface FitInput {
   /** Box to fill, in pixels. */

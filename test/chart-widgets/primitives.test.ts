@@ -282,8 +282,10 @@ describe('fitFigure', () => {
 
   it('shrinks at the narrowest step when narrowing is not enough', () => {
     const r = fitFigure({ width: 70, height: 72, inkPerPx: 0.72, widthPerPx });
-    expect(r.stretch).toBe(STRETCH_STEPS[STRETCH_STEPS.length - 1]);
-    expect(r.size).toBeCloseTo(50);
+    const narrowest = STRETCH_STEPS[STRETCH_STEPS.length - 1]!;
+    expect(r.stretch).toBe(narrowest);
+    // The size at which the narrowest line is exactly 70 px wide.
+    expect(r.size).toBeCloseTo(70 / widthPerPx(narrowest));
     expect(widthPerPx(r.stretch) * r.size).toBeLessThanOrEqual(70 + 1e-9);
   });
 
@@ -393,6 +395,16 @@ describe('fitValue', () => {
     const shrunk = fitValue(input('1234', 'ms', 150, 72));
     expect(shrunk.stretch).toBe(75);
     expect(shrunk.size).toBeLessThan(100);
+  });
+
+  it('keeps a shrunk figure inside its box when the unit is at its floor size', () => {
+    // A short tile beside its title: "0.0 down" in 54 px with a 14 px unit floor.
+    const o = { ...input('0.0', 'down', 54, 40), minUnitPx: 14 };
+    const f = fitValue(o);
+    const width = f.size * o.figureWidth(f.stretch) + f.unitSize * o.unitWidth + f.gap;
+    expect(f.unitSize).toBe(14);
+    expect(width).toBeLessThanOrEqual(54);
+    expect(width).toBeGreaterThan(53.9);
   });
 
   it('puts a long unit on its own line in a tall tile', () => {
