@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { fitFigure, type FitResult } from './fit';
 import { inkBox, stretchWidthPerPx, useFontsVersion } from './measure';
 
-/** Archivo weight of `--fw-figure`. Measurement needs the number; rendering uses the token. */
+/** IBM Plex Sans weight of `--fw-figure`. Measurement needs the number; rendering uses the token. */
 export const FIGURE_WEIGHT = 600;
 
 export interface FitTextOptions {
@@ -87,7 +87,7 @@ export interface FitTextProps extends FitTextOptions {
 
 /**
  * A figure that fills its box: the largest size that fits the height, narrowed
- * by font-stretch down to 70% before it shrinks when the text is too wide.
+ * by font-stretch down to 75% before it shrinks when the text is too wide.
  */
 export function FitText(props: FitTextProps) {
   useFontsVersion();

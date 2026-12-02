@@ -9,9 +9,9 @@ Each component's license text follows, copied from the package it was installed 
 
 ## Font
 
-| Font                                                                                         | Copyright                                                                            | License                               |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------- |
-| Archivo (variable, via [@fontsource-variable/archivo](https://fontsource.org/fonts/archivo)) | Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo) | [SIL Open Font License 1.1](#archivo) |
+| Font                                                                                                           | Copyright                                     | License                                     |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------- |
+| IBM Plex Sans (variable, via [@fontsource-variable/ibm-plex-sans](https://fontsource.org/fonts/ibm-plex-sans)) | Copyright 2019 IBM Corp. All rights reserved. | [SIL Open Font License 1.1](#ibm-plex-sans) |
 
 ## Map data
 
@@ -51,10 +51,10 @@ country boundaries, which are in the public domain, as packaged in TopoJSON by
 
 ## License texts
 
-### Archivo
+### IBM Plex Sans
 
 ```text
-Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo) Archivo-Italic[wdth,wght].ttf: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+Copyright 2019 IBM Corp. All rights reserved. IBMPlexSans-Italic[wdth,wght].ttf: Copyright 2019 IBM Corp. All rights reserved.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

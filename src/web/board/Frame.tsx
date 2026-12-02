@@ -20,7 +20,7 @@ type Widget = Exclude<BoardWidget, GroupWidget>;
 
 /** Widths tried for a title that overflows its line, widest first, before it is cut. */
 export const TITLE_STRETCHES = [100, 94, 88, 82, 75] as const;
-/** Archivo weight of a widget title (`--fw-medium`). */
+/** IBM Plex Sans weight of a widget title (`--fw-medium`). */
 const TITLE_WEIGHT = 500;
 
 /**

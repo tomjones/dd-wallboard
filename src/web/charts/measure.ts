@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 
-export const FONT_FAMILY = "'Archivo Variable', 'Archivo', system-ui, sans-serif";
+export const FONT_FAMILY = "'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif";
 
 const hasDom = typeof document !== 'undefined';
 
@@ -71,14 +71,14 @@ function canvas(): CanvasRenderingContext2D | null {
 
 const widthCache = new Map<string, number>();
 
-/** Rough width when no canvas is available (tests). Archivo averages about 0.55 em. */
+/** Rough width when no canvas is available (tests). IBM Plex Sans averages about 0.53 em. */
 export function estimateWidth(text: string, sizePx: number): number {
   let em = 0;
   for (const ch of text) {
-    if (/[0-9]/.test(ch)) em += 0.56;
+    if (/[0-9]/.test(ch)) em += 0.6;
     else if (/[.,:;'!|il ]/.test(ch)) em += 0.28;
     else if (/[A-Z%MWmw]/.test(ch)) em += 0.68;
-    else em += 0.52;
+    else em += 0.5;
   }
   return em * sizePx;
 }

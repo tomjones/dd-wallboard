@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 const hasDom = typeof document !== 'undefined';
 
-export const FONT = "'Archivo Variable', 'Archivo', system-ui, sans-serif";
+export const FONT = "'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif";
 
 /** Pixels in one rem right now; 16 outside a browser. */
 export function readRem(): number {
@@ -59,10 +59,10 @@ export function useFontsReady(): number {
 export function estimateWidth(text: string, sizePx: number, weight = 400): number {
   let em = 0;
   for (const ch of text) {
-    if (/[0-9]/.test(ch)) em += 0.56;
+    if (/[0-9]/.test(ch)) em += 0.6;
     else if (/[.,:;'!|il ]/.test(ch)) em += 0.27;
     else if (/[A-Z%MWmw@]/.test(ch)) em += 0.68;
-    else em += 0.52;
+    else em += 0.5;
   }
   return em * sizePx * (weight >= 600 ? 1.05 : 1);
 }
@@ -81,7 +81,7 @@ function canvas(): CanvasRenderingContext2D | null {
   return context;
 }
 
-/** Width of `text` in Archivo at a size, weight and stretch (percent). */
+/** Width of `text` in IBM Plex Sans at a size, weight and stretch (percent). */
 export function textWidth(text: string, sizePx: number, weight = 400, stretch = 100): number {
   const key = `${weight}|${text}`;
   let perPx = widthCache.get(key);
@@ -95,9 +95,12 @@ export function textWidth(text: string, sizePx: number, weight = 400, stretch = 
     }
     widthCache.set(key, perPx);
   }
-  // Archivo's width axis narrows glyphs close to proportionally.
-  return perPx * sizePx * (0.16 + 0.84 * (stretch / 100));
+  // IBM Plex Sans stops narrowing at 75% stretch, where its glyphs are about 90% as wide.
+  return perPx * sizePx * (0.63 + 0.37 * (Math.max(MIN_STRETCH, stretch) / 100));
 }
+
+/** The narrowest font-stretch IBM Plex Sans has, in percent. */
+export const MIN_STRETCH = 75;
 
 export interface Fit {
   size: number;
@@ -106,7 +109,7 @@ export interface Fit {
 
 /**
  * The largest size, up to `max`, at which `text` fits `width` on one line and
- * `size * lineHeight` fits `height`; it narrows to 72% stretch before shrinking.
+ * `size * lineHeight` fits `height`; it narrows to 75% stretch before shrinking.
  */
 export function fitLine(
   text: string,
@@ -120,12 +123,12 @@ export function fitLine(
   let size = Math.max(min, Math.min(max, height / lineHeight));
   const natural = textWidth(text, size, weight, 100);
   if (natural <= width) return { size, stretch: 100 };
-  for (const stretch of [92, 84, 78, 72]) {
+  for (const stretch of [92, 84, MIN_STRETCH]) {
     if (textWidth(text, size, weight, stretch) <= width) return { size, stretch };
   }
-  const narrow = textWidth(text, size, weight, 72);
+  const narrow = textWidth(text, size, weight, MIN_STRETCH);
   size = Math.max(min, (size * width) / Math.max(1, narrow));
-  return { size, stretch: 72 };
+  return { size, stretch: MIN_STRETCH };
 }
 
 /** WCAG relative luminance of a CSS color. */

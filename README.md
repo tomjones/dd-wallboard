@@ -169,7 +169,7 @@ packaged.
 
 ## License
 
-dd-wallboard is released under the [MIT License](LICENSE). It bundles the Archivo typeface under the SIL Open
+dd-wallboard is released under the [MIT License](LICENSE). It bundles the IBM Plex Sans typeface under the SIL Open
 Font License and map data from Natural Earth; [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists
 everything it includes.
 

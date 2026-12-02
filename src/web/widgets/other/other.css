@@ -620,7 +620,8 @@
 }
 .ow-slolist__budget {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.75rem;
+  /* Room for the widest budget figure, "−999%". */
+  grid-template-columns: minmax(0, 1fr) 3.5em;
   align-items: center;
   column-gap: var(--s-2);
   color: var(--ink-2);

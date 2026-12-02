@@ -94,15 +94,16 @@ function fitInline(o: ValueFitInput, sizeH: number): ValueFit {
     if (inlineWidth(o, f) <= o.width) return f;
   }
   const narrowest = FIGURE_STRETCHES[FIGURE_STRETCHES.length - 1]!;
-  // Shrink: the unit has a floor size, so settle the size in a few passes.
-  let size = sizeH;
-  for (let pass = 0; pass < 4; pass += 1) {
-    const f = inline(o, size, narrowest, smallest);
-    const w = inlineWidth(o, f);
-    if (w <= o.width + 0.01) break;
-    size *= o.width / w;
+  // Shrink: the unit has a floor size, so the width is not proportional to the
+  // size. Halve the range to the largest size that fits.
+  let fits = 0;
+  let over = sizeH;
+  for (let pass = 0; pass < 24; pass += 1) {
+    const size = (fits + over) / 2;
+    if (inlineWidth(o, inline(o, size, narrowest, smallest)) <= o.width) fits = size;
+    else over = size;
   }
-  return inline(o, Math.max(1, size), narrowest, smallest);
+  return inline(o, Math.max(1, fits), narrowest, smallest);
 }
 
 /** The unit on a line of its own, the figure at natural width when it can be. */
