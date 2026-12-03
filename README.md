@@ -13,14 +13,14 @@ Every screenshot here shows the built-in demo, which uses invented data.
 
 ### Windows
 
-1. Download `dd-wallboard-0.1.0-setup.exe` from the
+1. Download `dd-wallboard-0.1.1-setup.exe` from the
    [latest release](https://github.com/tomjones/dd-wallboard/releases/latest) and run it.
 2. Open **DD Wallboard** from the Start menu.
 
 The installer needs no administrator rights. The files are not code-signed, so Windows may show "Windows
 protected your PC". Choose **More info**, then **Run anyway**.
 
-`dd-wallboard-0.1.0-portable.exe` on the same page runs without installing.
+`dd-wallboard-0.1.1-portable.exe` on the same page runs without installing.
 
 ### macOS, Linux, or any computer with Node 20
 
